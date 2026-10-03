@@ -13,7 +13,10 @@
       el.textContent = h + ':' + m;
     }
     updateClock();
-    setInterval(updateClock, 1000);
+    setTimeout(function () {
+      updateClock();
+      setInterval(updateClock, 60000);
+    }, (60 - new Date().getSeconds()) * 1000);
 
     /* ── Welcome dialog ─────────────────────────────────── */
     var dialog = document.getElementById('welcome-dialog');
@@ -98,7 +101,7 @@
         icon: '📝', label: 'Notepad',
         width: 580, height: 420,
         notepad: true,
-        content: '20 Milestones for the Future - Autobiography Project\nDecember 2010\n\n1. Get married\n2. Visit Barcelona \u2705\n3. Attend the UEFA Champions League final\n4. Have my own restaurant\n5. Go to study cuisine at Paris\n6. Graduate as an administrator in the Universidad del Pacifico \u2705\n7. Have my own car \u2705\n8. Move out of the house of my mum to live by myself \u2705\n9. Go to Las Vegas\n10. Learn to play the drums\n11. Meet Ronaldinho\n12. Create my own song \u2705\n13. Be an actionist of Football Club Barcelona\n14. Paint my own graffiti\n15. Write my own book\n16. Have my own bar\n17. Get a tattoo \u2705\n18. Watch my brother play his first professional football match \u274c (doesn\'t play anymore)\n19. Have kids\n20. Own a Ford Mustang with racing stripes\n\nUpdated March 2026'
+        content: '20 Milestones for the Future\nAutobiography Project - English course\nDecember 2010\n\n1. Get married\n2. Visit Barcelona \u2705\n3. Attend the UEFA Champions League final\n4. Watch Peru play at a World Cup ✅\n5. Go to study cuisine at Paris\n6. Graduate as an administrator in the Universidad del Pacifico \u2705\n7. Have my own car \u2705\n8. Move out of the house of my mum to live by myself \u2705\n9. Have a dog\n10. Learn to play the drums\n11. Meet Ronaldinho\n12. Create my own song \u2705\n13. Be an actionist of Football Club Barcelona\n14. Paint my own graffiti\n15. Write my own book\n16. Have my own bar or restaurant\n17. Get a tattoo \u2705\n18. Watch my brother play his first professional football match \u274c (doesn\'t play anymore)\n19. Have kids\n20. Own a Ford Mustang with racing stripes\n\nUpdated March 2026'
       },
       'case-study-user-interviews': {
         title: '🔍 Building the foundation to understand Torre\'s users',
@@ -126,11 +129,26 @@
       }
     };
 
+    /* Mark active title bar, dim all others */
+    function refreshTitleBars() {
+      var topZ = 0, topId = null;
+      Object.keys(windows).forEach(function (id) {
+        if (windows[id].minimized) return;
+        var z = parseInt(windows[id].el.style.zIndex, 10) || 0;
+        if (z > topZ) { topZ = z; topId = id; }
+      });
+      Object.keys(windows).forEach(function (id) {
+        var tb = windows[id].el.querySelector('.spa-title-bar');
+        if (tb) tb.classList.toggle('inactive', id !== topId);
+      });
+    }
+
     /* Focus a window (bring to front) */
     function focusWindow(id) {
       if (!windows[id]) return;
       highestZ++;
       windows[id].el.style.zIndex = highestZ;
+      refreshTitleBars();
       updateTaskbarActive();
     }
 
@@ -159,20 +177,23 @@
         return;
       }
 
-      // Center in viewport (taskbar is 30px at bottom)
-      var posX = Math.round((window.innerWidth  - cfg.width)         / 2);
-      var posY = Math.round((window.innerHeight - 30 - (cfg.height || 400)) / 2);
-      posX = Math.max(0, posX);
-      posY = Math.max(0, posY);
+      // Center in viewport with cascade offset
+      var CASCADE = 24;
+      var offset = (cascadeCount % 8) * CASCADE;
+      var posX = Math.round((window.innerWidth  - (cfg.width  || 400)) / 2) + offset;
+      var posY = Math.round((window.innerHeight - 30 - (cfg.height || 400)) / 2) + offset;
+      posX = Math.max(0, Math.min(posX, window.innerWidth  - (cfg.width  || 400)));
+      posY = Math.max(0, Math.min(posY, window.innerHeight - 30 - (cfg.height || 400)));
+      cascadeCount++;
 
       // Pull content from <template> or build inline for photos / case studies
       var bodyHTML;
       if (cfg.photo) {
-        bodyHTML = '<div class="photo-viewer-full"><img src="' + cfg.src + '" alt="' + cfg.label + '"></div>' +
+        bodyHTML = '<div class="photo-viewer-full img-wrap"><img loading="lazy" src="' + cfg.src + '" alt="' + cfg.label + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
                    '<div class="photo-caption">' + cfg.caption + '</div>';
       } else if (cfg.drawing) {
         var drawing = cfg.images[Math.floor(Math.random() * cfg.images.length)];
-        bodyHTML = '<div class="photo-viewer-full"><img src="' + drawing.src + '" alt="' + drawing.name + '"></div>' +
+        bodyHTML = '<div class="photo-viewer-full img-wrap"><img loading="lazy" src="' + drawing.src + '" alt="' + drawing.name + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
                    '<div class="photo-caption">' + drawing.caption + '</div>';
       } else if (cfg.caseStudy) {
         bodyHTML =
@@ -302,6 +323,9 @@
       }
       initWindowContent(id, win);
       focusWindow(id);
+      win.querySelectorAll('.img-wrap img').forEach(function (img) {
+        if (img.complete && img.naturalWidth > 0) img.parentNode.classList.add('loaded');
+      });
     }
 
     function closeWindow(id) {
@@ -310,6 +334,7 @@
       delete windows[id];
       removeTaskbarBtn(id);
       updateTaskbarActive();
+      refreshTitleBars();
     }
 
     function minimizeWindow(id) {
@@ -317,6 +342,7 @@
       windows[id].el.style.display = 'none';
       windows[id].minimized = true;
       updateTaskbarActive();
+      refreshTitleBars();
     }
 
     function restoreWindow(id) {
@@ -437,6 +463,28 @@
       if (btn) btn.remove();
     }
 
+    function wrapImagesWithLoader(container) {
+      container.querySelectorAll('img').forEach(function (img) {
+        if (img.closest('.title-bar')) return;
+        if (img.parentNode.classList.contains('img-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'img-wrap';
+        if (img.style.height === '100%') wrap.style.height = '100%';
+        img.parentNode.insertBefore(wrap, img);
+        wrap.appendChild(img);
+        var loader = document.createElement('div');
+        loader.className = 'xp-loader';
+        loader.innerHTML = '<div class="xp-loader-bar"></div>';
+        wrap.appendChild(loader);
+        if (img.complete && img.naturalWidth > 0) {
+          wrap.classList.add('loaded');
+        } else {
+          img.addEventListener('load',  function () { wrap.classList.add('loaded'); });
+          img.addEventListener('error', function () { wrap.classList.add('loaded'); });
+        }
+      });
+    }
+
     /* ── Window content init ────────────────────────────── */
     function initWindowContent(id, win) {
       if (id === 'about') {
@@ -500,6 +548,8 @@
         function renderSlide(i) {
           current = i;
           slidePanel.innerHTML = onboardingSlides[i];
+          slidePanel.scrollTop = 0;
+          wrapImagesWithLoader(slidePanel);
           counterEl.textContent = (i + 1) + ' / ' + onboardingSlides.length;
           prevBtn.disabled = (i === 0);
           nextBtn.disabled = (i === onboardingSlides.length - 1);
@@ -539,6 +589,8 @@
         function renderSlide(i) {
           current = i;
           slidePanel.innerHTML = csSlides[i];
+          slidePanel.scrollTop = 0;
+          wrapImagesWithLoader(slidePanel);
           counterEl.textContent = (i + 1) + ' / ' + csSlides.length;
           prevBtn.disabled = (i === 0);
           nextBtn.disabled = (i === csSlides.length - 1);
@@ -578,6 +630,8 @@
         function renderSlide(i) {
           current = i;
           slidePanel.innerHTML = analyticsSlides[i];
+          slidePanel.scrollTop = 0;
+          wrapImagesWithLoader(slidePanel);
           counterEl.textContent = (i + 1) + ' / ' + analyticsSlides.length;
           prevBtn.disabled = (i === 0);
           nextBtn.disabled = (i === analyticsSlides.length - 1);
@@ -1071,6 +1125,12 @@
         document.addEventListener('mouseup',   onUp);
       });
 
+      // Single click → select
+      icon.addEventListener('click', function () {
+        icons.forEach(function (ic) { ic.classList.remove('selected'); });
+        icon.classList.add('selected');
+      });
+
       // Keyboard nav
       icon.setAttribute('tabindex', '0');
       icon.addEventListener('keydown', function (e) {
@@ -1079,6 +1139,13 @@
           if (id) openWindow(id);
         }
       });
+    });
+
+    // Click outside all icons → deselect
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.desktop-icon')) {
+        icons.forEach(function (ic) { ic.classList.remove('selected'); });
+      }
     });
 
     /* ── Start Menu ──────────────────────────────────────── */
@@ -1153,6 +1220,21 @@
       if (!msgBox.classList.contains('hidden') && (e.key === 'Escape' || e.key === 'Enter')) hideMsgBox();
     });
 
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+      if (!document.getElementById('welcome-dialog').classList.contains('hidden')) return;
+      if (!document.getElementById('msg-box').classList.contains('hidden')) return;
+      var topZ = 0, topId = null;
+      Object.keys(windows).forEach(function (id) {
+        if (windows[id].minimized) return;
+        var z = parseInt(windows[id].el.style.zIndex, 10) || 0;
+        if (z > topZ) { topZ = z; topId = id; }
+      });
+      if (topId) closeWindow(topId);
+    });
+
     /* ── Case Study Slideshow ────────────────────────────── */
     function openCaseStudy() { openWindow('case-study-user-interviews'); }
 
@@ -1179,7 +1261,7 @@
           '</div>' +
         '</div>' +
         '<div style="flex:1;min-width:0;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-          '<img src="references/project2/Pic 1 - Case 2.png?v=2" style="width:100%;height:100%;object-fit:cover;display:block">' +
+          '<img src="references/project2/Pic 1 - Case 2.png?v=2" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
         '</div>' +
       '</div>',
 
@@ -1201,7 +1283,7 @@
         '<p style="margin:0">After reviewing how other data-heavy platforms onboarded users, we aligned on a self-guided product tour covering the three most important flows for talent seekers: posting a job, reviewing a pipeline of candidates, and reviewing a candidate profile.</p>' +
       '</div>' +
       '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project2/Pic 3 - Case 2.png?v=2" style="width:100%;display:block">' +
+        '<img loading="lazy" src="references/project2/Pic 3 - Case 2.png?v=2" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 4 — Key Steps & Decisions
@@ -1258,7 +1340,7 @@
           '</div>' +
         '</div>' +
         '<div style="flex:1;min-width:0;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-          '<img src="references/project1/Pic 1 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block">' +
+          '<img src="references/project1/Pic 1 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
         '</div>' +
       '</div>',
 
@@ -1274,7 +1356,7 @@
         '<p style="margin:0">As a result, valuable insights were getting lost, and product decision-making was suffering for it.</p>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 3 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        '<img src="references/project1/Pic 3 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 3 — Solution overview
@@ -1285,7 +1367,7 @@
         '<p style="margin:0">Only then did we put them to the test, running structured interviews with talent seekers and job seekers across multiple segments.</p>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 2 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        '<img src="references/project1/Pic 2 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 4 — Key steps & decisions
@@ -1300,7 +1382,7 @@
         '</ol>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 4 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        '<img src="references/project1/Pic 4 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 5 — Impact & Learnings
