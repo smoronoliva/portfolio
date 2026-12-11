@@ -18,6 +18,11 @@
       setInterval(updateClock, 60000);
     }, (60 - new Date().getSeconds()) * 1000);
 
+    /* ── Phone mode ─────────────────────────────────────── */
+    // Same query as the phone-mode @media block at the end of css/win95.css.
+    var phoneQuery = window.matchMedia('(max-width: 819px), (max-height: 499px) and (pointer: coarse)');
+    function isPhone() { return phoneQuery.matches; }
+
     /* ── Welcome dialog ─────────────────────────────────── */
     var dialog = document.getElementById('welcome-dialog');
     if (dialog) {
@@ -43,50 +48,54 @@
     var taskbarWindows = document.getElementById('taskbar-windows');
     if (!container) return;
 
-    var windows  = {};   // id → { el, minimized, maximized, prevState }
+    var windows  = {};   // id → { el, minimized, onClose? }
     var highestZ = 100;
-    var cascadeCount = 0;
 
     var configs = {
       about: {
         title: '👤 About Me',
         icon: '👤', label: 'About Me',
-        width: 680
+        size: 'l'
       },
       projects: {
         title: '🏗️ Projects',
         icon: '🏗️', label: 'Projects',
-        width: 720
+        size: 'l'
       },
       experience: {
         title: '💼 Experience',
         icon: '💼', label: 'Experience',
-        width: 680, height: 560
+        size: 'l'
       },
       contact: {
         title: '✉️ Contact',
         icon: '✉️', label: 'Contact',
-        width: 480
+        size: 's'
       },
-      'photo-bocas-del-toro': { title: '🖼️ Bocas del Toro', icon: '🖼', label: 'Bocas del Toro', width: 700, height: 520, photo: true, src: 'references/about-me/Bocas del Toro.JPG', caption: 'They see me floating, they hating...' },
-      'photo-morocco':        { title: '🖼️ Morocco',        icon: '🖼', label: 'Morocco',        width: 700, height: 520, photo: true, src: 'references/about-me/Morocco.JPG',           caption: 'Enjoying the view from a Moroccan fortress.' },
-      'photo-cusco':          { title: '🖼️ Machu Picchu',   icon: '🖼', label: 'Machu Picchu',   width: 700, height: 520, photo: true, src: 'references/about-me/Machu Picchu.jpeg',     caption: 'Couldn\'t leave Peru without visiting this magical place.' },
-      'photo-santa-marta':    { title: '🖼️ Valencia',       icon: '🖼', label: 'Valencia',       width: 700, height: 520, photo: true, src: 'references/about-me/Valencia.JPG',          caption: 'One of the reasons why I love this city.' },
-      'photo-costa-rica':     { title: '🖼️ Costa Rica',     icon: '🖼', label: 'Costa Rica',     width: 700, height: 520, photo: true, src: 'references/about-me/Costa Rica.jpeg',      caption: 'Biking through the coastline in Puerto Viejo.' },
-      'photo-jungle-trek':    { title: '🖼️ Santa Marta',    icon: '🖼', label: 'Santa Marta',    width: 700, height: 520, photo: true, src: 'references/about-me/Jungle trek.jpeg',     caption: 'Had a fever, but still, the best trek of my life.' },
-      'photo-jiu-jitsu':      { title: '🖼️ Jiu Jitsu',      icon: '🖼', label: 'Jiu Jitsu',      width: 700, height: 520, photo: true, src: 'references/about-me/Jiu Jitsu.jpeg',       caption: 'Me and my longtime jiujitsu friends after receiving my purple belt.' },
-      'photo-sporting-cristal': { title: '🖼️ Sporting Cristal', icon: '🖼', label: 'Sporting Cristal', width: 700, height: 520, photo: true, src: 'references/about-me/Sporting Cristal.jpeg', caption: 'First year working at the club and we won the league!' },
+      'photo-bocas-del-toro': { title: '🖼️ Bocas del Toro', icon: '🖼', label: 'Bocas del Toro', size: 'xl', photo: true, src: 'references/web/photos/bocas-del-toro.jpg', caption: 'They see me floating, they hating...' },
+      'photo-morocco':        { title: '🖼️ Morocco',        icon: '🖼', label: 'Morocco',        size: 'xl', photo: true, src: 'references/web/photos/morocco.jpg',           caption: 'Enjoying the view from a Moroccan fortress.' },
+      'photo-cusco':          { title: '🖼️ Machu Picchu',   icon: '🖼', label: 'Machu Picchu',   size: 'xl', photo: true, src: 'references/web/photos/machu-picchu.jpg',     caption: 'Couldn\'t leave Peru without visiting this magical place.' },
+      'photo-santa-marta':    { title: '🖼️ Valencia',       icon: '🖼', label: 'Valencia',       size: 'xl', photo: true, src: 'references/web/photos/valencia.jpg',          caption: 'One of the reasons why I love this city.' },
+      'photo-costa-rica':     { title: '🖼️ Costa Rica',     icon: '🖼', label: 'Costa Rica',     size: 'xl', photo: true, src: 'references/web/photos/costa-rica.jpg',      caption: 'Biking through the coastline in Puerto Viejo.' },
+      'photo-jungle-trek':    { title: '🖼️ Santa Marta',    icon: '🖼', label: 'Santa Marta',    size: 'xl', photo: true, src: 'references/web/photos/jungle-trek.jpg',     caption: 'Had a fever, but still, the best trek of my life.' },
+      'photo-jiu-jitsu':      { title: '🖼️ Jiu Jitsu',      icon: '🖼', label: 'Jiu Jitsu',      size: 'xl', photo: true, src: 'references/web/photos/jiu-jitsu.jpg',       caption: 'Me and my longtime jiujitsu friends after receiving my purple belt.' },
+      'photo-sporting-cristal': { title: '🖼️ Sporting Cristal', icon: '🖼', label: 'Sporting Cristal', size: 'xl', photo: true, src: 'references/web/photos/sporting-cristal.jpg', caption: 'First year working at the club and we won the league!' },
+      pictures: {
+        title: '🖼️ My Pictures',
+        icon: '🖼️', label: 'My Pictures',
+        size: 'xl',
+        pictures: true
+      },
       'decor-calculator': {
         title: '🧮 Calculator',
         icon: '🧮', label: 'Calculator',
         width: 224,
-        calculator: true,
-        noMaximize: true
+        calculator: true
       },
       'decor-paint': {
         title: 'Untitled - Paint',
         icon: '🎨', label: 'Paint',
-        width: 600, height: 500,
+        size: 'm',
         drawing: true,
         images: [
           { src: 'references/drawings/Angry Goober.png',   name: 'Angry Goober',   caption: 'Sometimes I draw random stuff.' },
@@ -99,35 +108,48 @@
       'decor-notepad': {
         title: '📝 Milestones.txt \u2014 Notepad',
         icon: '📝', label: 'Notepad',
-        width: 580, height: 420,
+        size: 'm',
         notepad: true,
         content: '20 Milestones for the Future\nAutobiography Project - English course\nDecember 2010\n\n1. Get married\n2. Visit Barcelona \u2705\n3. Attend the UEFA Champions League final\n4. Watch Peru play at a World Cup ✅\n5. Go to study cuisine at Paris\n6. Graduate as an administrator in the Universidad del Pacifico \u2705\n7. Have my own car \u2705\n8. Move out of the house of my mum to live by myself \u2705\n9. Have a dog\n10. Learn to play the drums\n11. Meet Ronaldinho\n12. Create my own song \u2705\n13. Be an actionist of Football Club Barcelona\n14. Paint my own graffiti\n15. Write my own book\n16. Have my own bar or restaurant\n17. Get a tattoo \u2705\n18. Watch my brother play his first professional football match \u274c (doesn\'t play anymore)\n19. Have kids\n20. Own a Ford Mustang with racing stripes\n\nUpdated March 2026'
       },
       'case-study-user-interviews': {
         title: '🔍 Building the foundation to understand Torre\'s users',
         icon: '🔍', label: 'User Interviews',
-        width: 760, height: 520,
+        size: 'xl',
         caseStudy: true
       },
       'decor-wmp': {
         title: '▶️ Windows Media Player',
         icon: '▶️', label: 'Media Player',
-        width: 600, height: 480,
+        size: 'm',
         mediaPlayer: true
       },
       'case-study-onboarding': {
         title: '🚀 New onboarding to increase retention',
         icon: '🚀', label: 'Onboarding',
-        width: 760, height: 520,
+        size: 'xl',
         caseStudy: true
       },
       'case-study-analytics': {
         title: '📊 A new analytics platform to increase engagement',
         icon: '📊', label: 'Analytics Platform',
-        width: 760, height: 520,
+        size: 'xl',
         caseStudy: true
       }
     };
+
+    /* Media Player icons (inline SVG, replaces the Material Icons web font) */
+    var WMP_ICONS = {
+      skip_previous: 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
+      play_arrow:    'M8 5v14l11-7z',
+      pause:         'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+      skip_next:     'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
+      volume_up:     'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
+      volume_off:    'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z'
+    };
+    function wmpIcon(name) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="' + WMP_ICONS[name] + '"/></svg>';
+    }
 
     /* Mark active title bar, dim all others */
     function refreshTitleBars() {
@@ -177,24 +199,43 @@
         return;
       }
 
-      // Center in viewport with cascade offset
-      var CASCADE = 24;
-      var offset = (cascadeCount % 8) * CASCADE;
-      var posX = Math.round((window.innerWidth  - (cfg.width  || 400)) / 2) + offset;
-      var posY = Math.round((window.innerHeight - 30 - (cfg.height || 400)) / 2) + offset;
-      posX = Math.max(0, Math.min(posX, window.innerWidth  - (cfg.width  || 400)));
-      posY = Math.max(0, Math.min(posY, window.innerHeight - 30 - (cfg.height || 400)));
-      cascadeCount++;
+      // Phone: one window at a time. A case study opened from Projects is a step
+      // deeper (back returns to Projects); anything else replaces the current
+      // window, so back returns to the home screen.
+      if (isPhone() && !restoringFromHistory) {
+        var openIds   = Object.keys(windows);
+        var deeper    = !!cfg.caseStudy && openIds.length > 0;
+        var depth     = (history.state && history.state.depth) || 0;
+        if (!deeper && depth > 1) {        // e.g. Start menu while reading a case study:
+          pendingOpen = id;                // rewind to the first entry, then open (see popstate)
+          history.go(1 - depth);
+          return;
+        }
+        openIds.forEach(closeWindow);
+        if (deeper || depth === 0) history.pushState({ win: id, depth: depth + 1 }, '');
+        else                       history.replaceState({ win: id, depth: depth }, '');
+      }
+
 
       // Pull content from <template> or build inline for photos / case studies
       var bodyHTML;
       if (cfg.photo) {
         bodyHTML = '<div class="photo-viewer-full img-wrap"><img loading="lazy" src="' + cfg.src + '" alt="' + cfg.label + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
                    '<div class="photo-caption">' + cfg.caption + '</div>';
-      } else if (cfg.drawing) {
-        var drawing = cfg.images[Math.floor(Math.random() * cfg.images.length)];
-        bodyHTML = '<div class="photo-viewer-full img-wrap"><img loading="lazy" src="' + drawing.src + '" alt="' + drawing.name + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
-                   '<div class="photo-caption">' + drawing.caption + '</div>';
+      } else if (cfg.drawing || cfg.pictures) {
+        // Image viewer: Paint (drawings) and My Pictures (photos, phone only).
+        // On phones it gets Prev/Next arrows; on desktop Paint shows one random drawing.
+        var gallery      = cfg.drawing ? cfg.images : photoList();
+        var galleryStart = cfg.drawing ? Math.floor(Math.random() * gallery.length) : 0;
+        var drawing      = gallery[galleryStart];
+        bodyHTML = '<div class="photo-viewer-full img-wrap"><img src="' + drawing.src + '" alt="' + drawing.name + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
+                   '<div class="photo-caption">' + drawing.caption + '</div>' +
+                   (isPhone() ?
+                     '<div class="case-study-footer gallery-footer">' +
+                       '<button class="btn cs-prev-btn">&#9664; Prev</button>' +
+                       '<div class="cs-nav-center"><div class="cs-dots"></div><span class="cs-counter"></span></div>' +
+                       '<button class="btn cs-next-btn">Next &#9654;</button>' +
+                     '</div>' : '');
       } else if (cfg.caseStudy) {
         bodyHTML =
           '<div class="cs-slide-panel"></div>' +
@@ -249,10 +290,10 @@
           '</div>' +
           '<div class="wmp-controls">' +
             '<div class="wmp-btns">' +
-              '<button class="wmp-btn wmp-btn-prev" title="Previous"><span class="material-icons">skip_previous</span></button>' +
-              '<button class="wmp-btn wmp-btn-play" title="Play / Pause"><span class="material-icons wmp-play-icon">play_arrow</span></button>' +
-              '<button class="wmp-btn wmp-btn-next" title="Next"><span class="material-icons">skip_next</span></button>' +
-              '<button class="wmp-btn wmp-btn-vol" title="Unmute"><span class="material-icons">volume_off</span><span class="wmp-vol-label">Sound Off</span></button>' +
+              '<button class="wmp-btn wmp-btn-prev" title="Previous"><span class="material-icons">' + wmpIcon('skip_previous') + '</span></button>' +
+              '<button class="wmp-btn wmp-btn-play" title="Play / Pause"><span class="material-icons wmp-play-icon">' + wmpIcon('play_arrow') + '</span></button>' +
+              '<button class="wmp-btn wmp-btn-next" title="Next"><span class="material-icons">' + wmpIcon('skip_next') + '</span></button>' +
+              '<button class="wmp-btn wmp-btn-vol" title="Unmute"><span class="material-icons">' + wmpIcon('volume_off') + '</span><span class="wmp-vol-label">Sound Off</span></button>' +
             '</div>' +
             '<div class="wmp-right">' +
               '<select class="wmp-viz-select">' +
@@ -269,25 +310,23 @@
 
       // Build window DOM
       var win = document.createElement('div');
-      win.className = cfg.photo || cfg.drawing ? 'win95-window spa-window photo-window' :
+      win.className = cfg.photo || cfg.drawing || cfg.pictures ? 'win95-window spa-window photo-window' :
                       cfg.caseStudy            ? 'win95-window spa-window case-study-spa-window' :
                       cfg.notepad              ? 'win95-window spa-window notepad-window' :
                       cfg.calculator           ? 'win95-window spa-window calculator-window' :
                       cfg.mediaPlayer          ? 'win95-window spa-window media-player-window' :
                                                  'win95-window spa-window';
       win.id        = 'win-' + id;
-      win.style.left  = posX + 'px';
-      win.style.top   = posY + 'px';
-      if (cfg.width) win.style.width = cfg.width + 'px';
-      if (cfg.height) win.style.height = cfg.height + 'px';
+      if (cfg.size) win.classList.add('win-' + cfg.size);   // window sizes: see --win-* in css/win95.css
+      if (cfg.width) win.style.width = cfg.width + 'px';  // only the Calculator
 
-      var winTitle = cfg.drawing ? '🎨 ' + drawing.name + ' - Paint' : cfg.title;
+      var winTitle = cfg.drawing ? '🎨 ' + drawing.name + ' - Paint' : cfg.pictures ? '🖼️ ' + drawing.name : cfg.title;
       var titleBarHTML =
         '<div class="title-bar spa-title-bar">' +
           '<span class="title-bar-text">' + winTitle + '</span>' +
           '<div class="title-bar-controls">' +
             '<button class="title-bar-btn spa-btn-minimize" title="Minimize"><img src="references/window-icons/Minimize.png" alt="Minimize"></button>' +
-            '<button class="title-bar-btn spa-btn-maximize" title="Maximize"><img src="references/window-icons/Maximize.png" alt="Maximize"></button>' +
+            '<button class="title-bar-btn spa-btn-maximize" title="Maximize"><img src="references/window-icons/Maximize.png" alt="Maximize"></button>' + // decorative: no action, windows have fixed sizes
             '<button class="title-bar-btn spa-btn-close"    title="Close"><img src="references/window-icons/Close.png" alt="Close"></button>' +
           '</div>' +
         '</div>';
@@ -299,7 +338,7 @@
           '<span class="menu-bar-item">Help</span>' +
         '</div>';
 
-      if (cfg.photo || cfg.drawing) {
+      if (cfg.photo || cfg.drawing || cfg.pictures) {
         win.innerHTML = titleBarHTML + menuBarHTML + '<div class="window-body">' + bodyHTML + '</div>';
       } else if (cfg.calculator) {
         win.innerHTML = titleBarHTML + menuBarHTML + '<div class="window-body">' + bodyHTML + '</div>';
@@ -311,25 +350,137 @@
           '<div class="status-bar"><span class="status-bar-field">Last updated 27/03/2026</span></div>';
       }
 
+      // Cascade only relative to windows currently on screen, so a window
+      // opened on an empty desktop is always exactly centred.
+      var visibleCount = Object.keys(windows).filter(function (k) { return !windows[k].minimized; }).length;
+
       container.appendChild(win);
-      windows[id] = { el: win, minimized: false, maximized: false, prevState: null };
+      windows[id] = { el: win, minimized: false };
+      centerWindow(win, (visibleCount % 8) * 24);
 
 
       addTaskbarBtn(id, cfg);
       setupWindowEvents(id);
-      if (cfg.noMaximize) {
-        var maxBtn = win.querySelector('.spa-btn-maximize');
-        if (maxBtn) maxBtn.disabled = true;
-      }
       initWindowContent(id, win);
+      if (cfg.caseStudy) addSwipe(win, '.cs-slide-panel');
+      if (win.querySelector('.gallery-footer')) initGallery(win, gallery, galleryStart, cfg);
       focusWindow(id);
+
       win.querySelectorAll('.img-wrap img').forEach(function (img) {
         if (img.complete && img.naturalWidth > 0) img.parentNode.classList.add('loaded');
       });
     }
 
+    /* Centre a window in the desktop area (above the taskbar) using its real
+       rendered size, plus an optional cascade offset. Stays fully on screen. */
+    function centerWindow(win, offset) {
+      var deskW = container.clientWidth;
+      var deskH = container.clientHeight;
+      var left  = Math.round((deskW - win.offsetWidth)  / 2) + offset;
+      var top   = Math.round((deskH - win.offsetHeight) / 2) + offset;
+      win.style.left = Math.max(0, Math.min(left, deskW - win.offsetWidth))  + 'px';
+      win.style.top  = Math.max(0, Math.min(top,  deskH - win.offsetHeight)) + 'px';
+    }
+
+    /* Phone back gesture. Each history entry's state is { win, depth }: the window
+       on screen for that entry (no state = home screen), so back/forward just
+       show that entry's window. */
+    var pendingOpen = null;            // window to open once a history rewind lands
+    var restoringFromHistory = false;  // openWindow called by popstate: don't add history
+    window.addEventListener('popstate', function (e) {
+      var target = e.state && e.state.win;
+      if (pendingOpen) {
+        // Rewound for a new window: this entry now shows it instead
+        target = pendingOpen;
+        pendingOpen = null;
+        history.replaceState({ win: target, depth: (e.state && e.state.depth) || 1 }, '');
+      }
+      Object.keys(windows).forEach(function (k) { if (k !== target) closeWindow(k); });
+      if (target && !windows[target]) {
+        restoringFromHistory = true;
+        openWindow(target);
+        restoringFromHistory = false;
+      }
+    });
+
+    /* Close from the window's X: on phone go back through history, so the X and
+       the back gesture always do the same thing */
+    function requestClose(id) {
+      if (isPhone() && history.state && history.state.win === id) {
+        history.back();   // popstate closes it (and reopens Projects after a case study)
+        return;
+      }
+      closeWindow(id);
+    }
+
+    /* Swipe left/right (case-study slides, Paint, My Pictures) → next/previous */
+    function addSwipe(win, selector) {
+      var panel = win.querySelector(selector);
+      var startX = 0, startY = 0;
+      panel.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      panel.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        var btn = win.querySelector(dx < 0 ? '.cs-next-btn' : '.cs-prev-btn');
+        if (btn && !btn.disabled) btn.click();
+      });
+    }
+
+    /* Photos as gallery items, A–Z (My Pictures) */
+    function photoList() {
+      return Object.keys(configs)
+        .filter(function (k) { return configs[k].photo; })
+        .sort(function (a, b) { return configs[a].label.localeCompare(configs[b].label); })
+        .map(function (k) { return { src: configs[k].src, name: configs[k].label, caption: configs[k].caption }; });
+    }
+
+    /* Prev/Next, dots and swipe for Paint and My Pictures (phone) */
+    function initGallery(win, items, start, cfg) {
+      var img       = win.querySelector('.photo-viewer-full img');
+      var caption   = win.querySelector('.photo-caption');
+      var title     = win.querySelector('.title-bar-text');
+      var dotsEl    = win.querySelector('.cs-dots');
+      var counterEl = win.querySelector('.cs-counter');
+      var prevBtn   = win.querySelector('.cs-prev-btn');
+      var nextBtn   = win.querySelector('.cs-next-btn');
+      var current   = start;
+
+      function show(i) {
+        current = i;
+        var item = items[i];
+        if (img.getAttribute('src') !== item.src) {
+          img.parentNode.classList.remove('loaded');   // loader bar until it arrives
+          img.src = item.src;
+        }
+        img.alt = item.name;
+        caption.textContent = item.caption;
+        title.textContent = cfg.drawing ? '🎨 ' + item.name + ' - Paint' : '🖼️ ' + item.name;
+        counterEl.textContent = (i + 1) + ' / ' + items.length;
+        prevBtn.disabled = (i === 0);
+        nextBtn.disabled = (i === items.length - 1);
+        dotsEl.querySelectorAll('.cs-dot').forEach(function (dot, idx) { dot.classList.toggle('active', idx === i); });
+      }
+
+      items.forEach(function (_, i) {
+        var dot = document.createElement('button');
+        dot.className = 'cs-dot';
+        dot.title = items[i].name;
+        dot.addEventListener('click', function () { show(i); });
+        dotsEl.appendChild(dot);
+      });
+      prevBtn.addEventListener('click', function () { if (current > 0) show(current - 1); });
+      nextBtn.addEventListener('click', function () { if (current < items.length - 1) show(current + 1); });
+      addSwipe(win, '.photo-viewer-full');
+      show(start);
+    }
+
     function closeWindow(id) {
       if (!windows[id]) return;
+      if (windows[id].onClose) windows[id].onClose();   // e.g. Media Player stops its audio
       windows[id].el.remove();
       delete windows[id];
       removeTaskbarBtn(id);
@@ -352,35 +503,6 @@
       focusWindow(id);
     }
 
-    function maximizeWindow(id) {
-      if (!windows[id]) return;
-      var state = windows[id];
-      var win   = state.el;
-      var btn   = win.querySelector('.spa-btn-maximize');
-
-      if (state.maximized) {
-        win.classList.remove('maximized');
-        if (state.prevState) {
-          win.style.left   = state.prevState.left;
-          win.style.top    = state.prevState.top;
-          win.style.width  = state.prevState.width;
-          win.style.height = state.prevState.height;
-        }
-        state.maximized = false;
-        if (btn) btn.classList.remove('is-maximized');
-      } else {
-        state.prevState = {
-          left:   win.style.left,
-          top:    win.style.top,
-          width:  win.style.width,
-          height: win.style.height
-        };
-        win.classList.add('maximized');
-        state.maximized = true;
-        if (btn) btn.classList.add('is-maximized');
-      }
-    }
-
     function setupWindowEvents(id) {
       var win = windows[id].el;
 
@@ -392,22 +514,17 @@
       // Control buttons
       win.querySelector('.spa-btn-close').addEventListener('click', function (e) {
         e.stopPropagation();
-        closeWindow(id);
+        requestClose(id);
       });
       win.querySelector('.spa-btn-minimize').addEventListener('click', function (e) {
         e.stopPropagation();
         minimizeWindow(id);
-      });
-      win.querySelector('.spa-btn-maximize').addEventListener('click', function (e) {
-        e.stopPropagation();
-        maximizeWindow(id);
       });
 
       // Title bar drag
       var titleBar = win.querySelector('.spa-title-bar');
       titleBar.addEventListener('mousedown', function (e) {
         if (e.target.tagName === 'BUTTON') return;
-        if (windows[id].maximized) return;
         e.preventDefault();
 
         var startX    = e.clientX;
@@ -429,13 +546,6 @@
         }
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup',   onUp);
-      });
-
-      // Double-click title bar → maximize / restore
-      titleBar.addEventListener('dblclick', function (e) {
-        if (e.target.tagName === 'BUTTON') return;
-        if (configs[id] && configs[id].noMaximize) return;
-        maximizeWindow(id);
       });
     }
 
@@ -487,18 +597,6 @@
 
     /* ── Window content init ────────────────────────────── */
     function initWindowContent(id, win) {
-      if (id === 'about') {
-        var featured = win.querySelector('.about-featured-img');
-        var thumbs   = win.querySelectorAll('.about-thumb');
-        thumbs.forEach(function (thumb) {
-          thumb.addEventListener('click', function () {
-            featured.src = thumb.getAttribute('data-full');
-            thumbs.forEach(function (t) { t.classList.remove('active'); });
-            thumb.classList.add('active');
-          });
-        });
-      }
-
       if (id === 'projects') {
         var csBtn = win.querySelector('[data-case-study="user-interviews"]');
         if (csBtn) {
@@ -720,14 +818,14 @@
           if (volMuted) {
             volMuted = false;
             audio.muted = false;
-            volBtn.querySelector('.material-icons').textContent = 'volume_up';
+            volBtn.querySelector('.material-icons').innerHTML = wmpIcon('volume_up');
             volBtn.querySelector('.wmp-vol-label').textContent  = 'Sound On';
             volBtn.title = 'Mute';
           }
           var p = audio.play();
           if (p && p.catch) p.catch(function () { pausePlay(); });
           playing = true;
-          playIcon.textContent = 'pause';
+          playIcon.innerHTML = wmpIcon('pause');
           playBtn.title = 'Pause';
           if (raf) { cancelAnimationFrame(raf); raf = null; }
           syncCanvas(); tick();
@@ -737,7 +835,7 @@
           if (!playIcon) playIcon = win.querySelector('.wmp-play-icon');
           audio.pause();
           playing = false;
-          playIcon.textContent = 'play_arrow';
+          playIcon.innerHTML = wmpIcon('play_arrow');
           playBtn.title = 'Play';
           if (raf) { cancelAnimationFrame(raf); raf = null; }
         }
@@ -888,7 +986,7 @@
         volBtn.addEventListener('click', function () {
           volMuted = !volMuted;
           audio.muted = volMuted;
-          volBtn.querySelector('.material-icons').textContent = volMuted ? 'volume_off' : 'volume_up';
+          volBtn.querySelector('.material-icons').innerHTML = wmpIcon(volMuted ? 'volume_off' : 'volume_up');
           volBtn.querySelector('.wmp-vol-label').textContent  = volMuted ? 'Sound Off' : 'Sound On';
           volBtn.title = volMuted ? 'Unmute' : 'Mute';
         });
@@ -911,13 +1009,14 @@
           playlistEl.appendChild(item);
         });
 
-        // Stop audio and animation when window is closed
-        win.querySelector('.spa-btn-close').addEventListener('click', function () {
+        // Stop audio and animation however the window closes (X, Escape,
+        // back gesture, or another window replacing it on phones)
+        windows[id].onClose = function () {
           audio.pause();
           audio.src = '';
           if (raf) { cancelAnimationFrame(raf); raf = null; }
           playing = false;
-        }, true);
+        };
 
         // Load first track but don't auto-play
         loadTrack(0);
@@ -1022,108 +1121,43 @@
       }
     }
 
-    /* ── Desktop icon drag & double-click ───────────────── */
-    var icons       = document.querySelectorAll('.desktop-icon');
-    var ICON_KEY    = 'desktop-icon-positions';
-    var TASKBAR_H   = 30;
+    /* ── Desktop icons ──────────────────────────────────── */
+    // Layout is pure CSS (see .icon-group). Icons can't be dragged.
+    var icons = document.querySelectorAll('.desktop-icon');
 
-    var iconDefaults = {
-      // Column 1 — decorative XP icons (x=16)
-      'decor-recycle':    { left: 16,  top: 16  },
-      'decor-notepad':    { left: 16,  top: 104 },
-      'decor-calculator': { left: 16,  top: 192 },
-      'decor-wmp':        { left: 16,  top: 280 },
-      'decor-paint':      { left: 16,  top: 382 },
-      'decor-msn':        { left: 16,  top: 470 },
-      'decor-nfs':        { left: 16,  top: 558 },
-      'decor-aoe':        { left: 16,  top: 646 },
-      // Column 2 — personal photo icons (x=104)
-      'photo-bocas-del-toro':  { left: 104, top: 16  },
-      'photo-morocco':         { left: 104, top: 104 },
-      'photo-cusco':           { left: 104, top: 192 },
-      'photo-sporting-cristal':{ left: 104, top: 280 },
-      'photo-jiu-jitsu':       { left: 104, top: 368 },
-      'photo-santa-marta':     { left: 104, top: 456 },
-      'photo-costa-rica':      { left: 104, top: 544 },
-      'photo-jungle-trek':     { left: 104, top: 632 },
-      // Column 3 — portfolio icons (x=192)
-      'about':      { left: 192, top: 16  },
-      'projects':   { left: 192, top: 104 },
-      'experience': { left: 192, top: 192 },
-      'contact':    { left: 192, top: 280 }
-    };
-
-    var savedIcons = {};
-    try { savedIcons = JSON.parse(localStorage.getItem(ICON_KEY)) || {}; } catch (e) {}
-
-    // Apply saved / default positions
-    icons.forEach(function (icon, i) {
-      var id  = icon.getAttribute('data-window');
-      var pos = savedIcons[id] || iconDefaults[id] || { left: 16, top: 16 + i * 88 };
-      icon.style.left = pos.left + 'px';
-      icon.style.top  = pos.top  + 'px';
-    });
-
-    // Clamp all icons within the visible desktop area
-    function clampIcons() {
-      icons.forEach(function (icon) {
-        var id      = icon.getAttribute('data-window');
-        var newLeft = Math.max(0, Math.min(parseInt(icon.style.left, 10) || 0, window.innerWidth  - icon.offsetWidth));
-        var newTop  = Math.max(0, Math.min(parseInt(icon.style.top,  10) || 0, window.innerHeight - icon.offsetHeight - TASKBAR_H));
-        icon.style.left = newLeft + 'px';
-        icon.style.top  = newTop  + 'px';
-        if (savedIcons[id]) { savedIcons[id] = { left: newLeft, top: newTop }; }
+    // Balanced wrapping: when a group doesn't fit the screen height, split it
+    // into columns of equal length (8 icons → 4 + 4) instead of 7 + 1.
+    var iconArea   = document.querySelector('.desktop-icons');
+    var iconGroups = document.querySelectorAll('.icon-group');
+    function balanceIconGroups() {
+      var rowH    = parseFloat(getComputedStyle(iconArea).getPropertyValue('--icon-row')) || 100;
+      var areaH   = iconArea.clientHeight - parseFloat(getComputedStyle(iconArea).paddingTop) - parseFloat(getComputedStyle(iconArea).paddingBottom);
+      var maxRows = Math.max(1, Math.floor(areaH / rowH));
+      iconGroups.forEach(function (group) {
+        var n    = group.children.length;
+        var cols = Math.ceil(n / maxRows);
+        group.style.gridTemplateRows = 'repeat(' + Math.ceil(n / cols) + ', ' + rowH + 'px)';
       });
-      try { localStorage.setItem(ICON_KEY, JSON.stringify(savedIcons)); } catch (e) {}
     }
-    clampIcons();
-    window.addEventListener('resize', clampIcons);
+    balanceIconGroups();
+    window.addEventListener('resize', balanceIconGroups);
+
+    // Positions from the old drag-and-drop feature are no longer used
+    try { localStorage.removeItem('desktop-icon-positions'); } catch (e) {}
+
+    function openFromIcon(id) {
+      if (id === 'decor-recycle') {
+        showMessageBox('Recycle Bin', 'There is no trash in this portfolio.');
+      } else if (id) {
+        openWindow(id);
+      }
+    }
 
     icons.forEach(function (icon) {
       var id = icon.getAttribute('data-window');
 
       // Double-click → open window
-      icon.addEventListener('dblclick', function () {
-        if (id === 'decor-recycle') {
-          showMessageBox('Recycle Bin', 'There is no trash in this portfolio.');
-        } else if (id) {
-          openWindow(id);
-        }
-      });
-
-      // Drag
-      icon.addEventListener('mousedown', function (e) {
-        if (e.button !== 0) return;
-        e.preventDefault();
-
-        var startX    = e.clientX;
-        var startY    = e.clientY;
-        var startLeft = parseInt(icon.style.left, 10);
-        var startTop  = parseInt(icon.style.top,  10);
-
-        icon.classList.add('dragging');
-
-        function onMove(e) {
-          var newLeft = startLeft + (e.clientX - startX);
-          var newTop  = startTop  + (e.clientY - startY);
-          newLeft = Math.max(0, Math.min(newLeft, window.innerWidth  - icon.offsetWidth));
-          newTop  = Math.max(0, Math.min(newTop,  window.innerHeight - icon.offsetHeight - TASKBAR_H));
-          icon.style.left = newLeft + 'px';
-          icon.style.top  = newTop  + 'px';
-        }
-        function onUp() {
-          document.removeEventListener('mousemove', onMove);
-          document.removeEventListener('mouseup',   onUp);
-          icon.classList.remove('dragging');
-          savedIcons[id] = {
-            left: parseInt(icon.style.left, 10),
-            top:  parseInt(icon.style.top,  10)
-          };
-          try { localStorage.setItem(ICON_KEY, JSON.stringify(savedIcons)); } catch (e) {}
-        }
-        document.addEventListener('mousemove', onMove);
-        document.addEventListener('mouseup',   onUp);
-      });
+      icon.addEventListener('dblclick', function () { openFromIcon(id); });
 
       // Single click → select
       icon.addEventListener('click', function () {
@@ -1131,12 +1165,13 @@
         icon.classList.add('selected');
       });
 
-      // Keyboard nav
+      // Keyboard: Enter / Space opens
       icon.setAttribute('tabindex', '0');
+      icon.setAttribute('role', 'button');
       icon.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          if (id) openWindow(id);
+          openFromIcon(id);
         }
       });
     });
@@ -1152,53 +1187,27 @@
     var startBtn  = document.querySelector('.taskbar-start-btn');
     var startMenu = document.getElementById('start-menu');
 
-    startBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      startMenu.style.display = startMenu.style.display === 'none' ? 'block' : 'none';
-    });
-
-    document.addEventListener('click', function () {
-      startMenu.style.display = 'none';
-    });
-
-    function resetIconPositions() {
-      var decorIds     = ['decor-recycle', 'decor-notepad', 'decor-calculator', 'decor-paint', 'decor-wmp', 'decor-msn', 'decor-nfs', 'decor-aoe'];
-      var photoIds     = ['photo-bocas-del-toro', 'photo-morocco', 'photo-cusco', 'photo-sporting-cristal', 'photo-jiu-jitsu', 'photo-santa-marta', 'photo-costa-rica', 'photo-jungle-trek'];
-      var portfolioIds = ['about', 'projects', 'experience', 'contact'];
-
-      var availH    = window.innerHeight - TASKBAR_H;
-      var marginTop = 16;
-      var colW      = 88;
-
-      function assignCol(ids, col) {
-        var top = marginTop;
-        ids.forEach(function (id) {
-          savedIcons[id] = { left: 16 + col * colW, top: top };
-          var el = document.querySelector('[data-window="' + id + '"]');
-          top += (el ? el.offsetHeight : 72) + 20;
-        });
-      }
-
-      savedIcons = {};
-      assignCol(decorIds,     0);
-      assignCol(photoIds,     1);
-      assignCol(portfolioIds, 2);
-
-      try { localStorage.setItem(ICON_KEY, JSON.stringify(savedIcons)); } catch (e) {}
-
-      icons.forEach(function (icon) {
-        var id  = icon.getAttribute('data-window');
-        var pos = savedIcons[id];
-        if (pos) {
-          icon.style.left = pos.left + 'px';
-          icon.style.top  = pos.top  + 'px';
-        }
-      });
+    function setStartMenu(open) {
+      startMenu.hidden = !open;
+      startBtn.classList.toggle('active', open);
+      startBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    document.getElementById('start-reset-icons').addEventListener('click', function () {
-      startMenu.style.display = 'none';
-      resetIconPositions();
+    startBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setStartMenu(startMenu.hidden);
+    });
+
+    // Any click outside the menu closes it
+    document.addEventListener('click', function (e) {
+      if (!startMenu.hidden && !e.target.closest('#start-menu')) setStartMenu(false);
+    });
+
+    startMenu.querySelectorAll('.start-menu-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        setStartMenu(false);
+        openFromIcon(item.getAttribute('data-window'));
+      });
     });
 
     /* ── Message Box ─────────────────────────────────────── */
@@ -1222,6 +1231,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (!startMenu.hidden) { setStartMenu(false); startBtn.focus(); return; }
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
       if (!document.getElementById('welcome-dialog').classList.contains('hidden')) return;
@@ -1238,12 +1248,11 @@
     /* ── Case Study Slideshow ────────────────────────────── */
     function openCaseStudy() { openWindow('case-study-user-interviews'); }
 
-    var imgPlaceholder = '<div style="overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1);background:#d4d0c8;display:flex;align-items:center;justify-content:center;color:#808080;font-style:italic;min-height:120px">Image placeholder</div>';
 
     var onboardingSlides = [
       // Slide 1 — Intro
       '<h2 class="slide-title">Executive summary</h2>' +
-      '<div style="display:flex;gap:8px;align-items:stretch">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
         '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
           '<div class="panel-sunken">' +
             '<h3>Overview</h3>' +
@@ -1261,7 +1270,7 @@
           '</div>' +
         '</div>' +
         '<div style="flex:1;min-width:0;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-          '<img src="references/project2/Pic 1 - Case 2.png?v=2" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
+          '<img src="references/web/cases/pic-1-case-2.jpg" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
         '</div>' +
       '</div>',
 
@@ -1269,7 +1278,7 @@
       '<h2 class="slide-title">Context &amp; problem</h2>' +
       '<div class="panel-sunken">' +
         '<p>At a weekly metrics review, two concerning patterns stood out regarding talent seeker engagement:</p>' +
-        '<ol style="margin:0 0 8px 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 8px 18px">' +
           '<li style="margin-bottom:4px"><strong>Activation time was too long.</strong> Many talent seekers weren\'t interacting with their job openings after posting them, meaning their openings weren\'t being distributed and candidates weren\'t being reviewed.</li>' +
           '<li><strong>Drop-off rate was too high.</strong> Many talent seekers weren\'t returning to post a second job after their first.</li>' +
         '</ol>' +
@@ -1283,13 +1292,13 @@
         '<p style="margin:0">After reviewing how other data-heavy platforms onboarded users, we aligned on a self-guided product tour covering the three most important flows for talent seekers: posting a job, reviewing a pipeline of candidates, and reviewing a candidate profile.</p>' +
       '</div>' +
       '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img loading="lazy" src="references/project2/Pic 3 - Case 2.png?v=2" style="width:100%;display:block">' +
+        '<img loading="lazy" src="references/web/cases/pic-3-case-2.jpg" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 4 — Key Steps & Decisions
       '<h2 class="slide-title">Key steps &amp; challenges</h2>' +
       '<div class="panel-sunken">' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 0 18px">' +
           '<li style="margin-bottom:6px"><strong>Research:</strong> The team gathered insights from talent seekers across funnel stages, revealing that most didn\'t understand how Torre\'s features could help them recruit more efficiently. It was not a feature problem, it was a communication problem.</li>' +
           '<li style="margin-bottom:6px"><strong>Choosing the format:</strong> We considered implementing a knowledge base or a task completion list, but landed on a self-guided tour because it was progressive, faster to implement, easier to update, trackable by step, and harder to ignore than passive resources.</li>' +
           '<li style="margin-bottom:6px"><strong>Third-party vs. in-house (and a U-turn):</strong> The plan was to use a third-party provider (Chameleon). But branding constraints and a surprise POC from one of our engineers made us reconsider. We switched to building in-house, which made the implementation faster, fully aligned with our design system, and cost-free. The pivot cost us three days.</li>' +
@@ -1297,7 +1306,7 @@
         '</ol>' +
       '</div>' +
       '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<video src="references/project2/POC Video - Case 2.mp4" style="width:100%;display:block" controls controlsList="nodownload nofullscreen noremoteplayback"></video>' +
+        '<video preload="metadata" src="references/project2/POC Video - Case 2.mp4" style="width:100%;display:block" controls controlsList="nodownload nofullscreen noremoteplayback"></video>' +
       '</div>',
 
       // Slide 5 — Impact & Learnings
@@ -1310,7 +1319,7 @@
       '</div>' +
       '<div class="panel-sunken" style="margin-top:8px">' +
         '<h3>What we learned:</h3>' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 0 18px">' +
           '<li style="margin-bottom:5px"><strong>Keep the whole squad in the loop.</strong> The engineer who built the POC wasn\'t assigned to this initiative, but heard about it in an informal chat and came up with a solution.</li>' +
           '<li style="margin-bottom:5px"><strong>Sometimes \'Genius design\' is a valid call under constraints.</strong> However it\'s the exception, not the rule.</li>' +
           '<li><strong>When a metric stays inconclusive, raise a flag.</strong> It builds credibility rather than undermining it.</li>' +
@@ -1322,7 +1331,7 @@
     var csSlides = [
       // Slide 1 — Intro (two-column layout)
       '<h2 class="slide-title">Executive summary</h2>' +
-      '<div style="display:flex;gap:8px;align-items:stretch">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
         '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
           '<div class="panel-sunken">' +
             '<h3>Overview</h3>' +
@@ -1340,7 +1349,7 @@
           '</div>' +
         '</div>' +
         '<div style="flex:1;min-width:0;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-          '<img src="references/project1/Pic 1 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
+          '<img src="references/web/cases/pic-1-case-1.jpg" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
         '</div>' +
       '</div>',
 
@@ -1348,7 +1357,7 @@
       '<h2 class="slide-title">Context &amp; problem</h2>' +
       '<div class="panel-sunken">' +
         '<p>At Torre, recurrent user interviews were central to product decisions, but <strong>the research process was broken</strong> in three ways:</p>' +
-        '<ol style="margin:0 0 8px 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 8px 18px">' +
           '<li style="margin-bottom:4px"><strong>Unstructured research:</strong> Insights were hard to compare across interviews or over time.</li>' +
           '<li style="margin-bottom:4px"><strong>Poor knowledge transfer:</strong> Without a shared framework, onboarding new team members was slow and inconsistent.</li>' +
           '<li><strong>Misaligned questions:</strong> Questions were segmented by user type but not adapted to each user\'s stage in the funnel, resulting in gaps in the insights collected.</li>' +
@@ -1356,7 +1365,7 @@
         '<p style="margin:0">As a result, valuable insights were getting lost, and product decision-making was suffering for it.</p>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 3 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
+        '<img src="references/web/cases/pic-3-case-1.jpg" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 3 — Solution overview
@@ -1367,13 +1376,13 @@
         '<p style="margin:0">Only then did we put them to the test, running structured interviews with talent seekers and job seekers across multiple segments.</p>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 2 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
+        '<img src="references/web/cases/pic-2-case-1.jpg" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 4 — Key steps & decisions
       '<h2 class="slide-title">Key steps &amp; challenges</h2>' +
       '<div class="panel-sunken">' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 0 18px">' +
           '<li style="margin-bottom:5px"><strong>Research &amp; alignment:</strong> The team gathered value-testing best practices from books like The Mom Test and Inspired, NNG articles, and personal experience. Everyone contributed before aligning on what to include in our guidelines.</li>' +
           '<li style="margin-bottom:5px"><strong>Build MOVERS:</strong> The guidelines covered five phases: recruitment, pre-interview setup, running the interview, debriefing, and post-interview documentation. Key decisions included defining four value dimensions (functional, social, monetary, psychological) and creating standardized templates for documenting findings.</li>' +
           '<li style="margin-bottom:5px"><strong>Segment, then interview:</strong> Users were segmented by service type and funnel stage before outreach, ensuring that questions were tailored for insight collection.</li>' +
@@ -1382,7 +1391,7 @@
         '</ol>' +
       '</div>' +
       '<div style="margin-top:8px;min-height:120px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-        '<img src="references/project1/Pic 4 - Case 1.png" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
+        '<img src="references/web/cases/pic-4-case-1.jpg" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 5 — Impact & Learnings
@@ -1395,7 +1404,7 @@
       '</div>' +
       '<div class="panel-sunken" style="margin-top:8px">' +
         '<h3>What we learned:</h3>' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 0 18px">' +
           '<li style="margin-bottom:5px"><strong>Fixing the process before running the research paid off.</strong> Findings were comparable and usable, and other teams learned from the guidelines created.</li>' +
           '<li style="margin-bottom:5px"><strong>Recruiting without incentives is harder than it sounds.</strong> Building the pipeline early and leaning on referrals is the best way to constantly get interviews.</li>' +
           '<li style="margin-bottom:5px"><strong>Listening during interviews is key, notes can wait.</strong> Multi-tasking can lead to missing opportunities to discover insights.</li>' +
@@ -1429,7 +1438,7 @@
       '<div class="panel-sunken">' +
         '<p><strong>Digistore24\'s analytics platform had a fundamental trust problem.</strong> Users were afraid to use it, afraid of breaking something, afraid they wouldn\'t find the KPIs they needed, and afraid that customizing it was risky rather than empowering.</p>' +
         '<p><strong>This created two compounding problems:</strong></p>' +
-        '<ol style="margin:0 0 8px 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 8px 18px">' +
           '<li style="margin-bottom:4px"><strong>User pain:</strong> The platform was hard to navigate and overwhelming. Key metrics were difficult to discover, and users lacked the confidence to explore or customize their views.</li>' +
           '<li><strong>Internal pain:</strong> User Success and Technical Consultants were regularly building dashboards for users and spending significant time on manual configuration and explanations. Not scalable.</li>' +
         '</ol>' +
@@ -1442,7 +1451,7 @@
         '<p><strong>Before redesigning anything, we needed to understand what users actually needed.</strong> Semi-structured interviews combined with a usability test of a working prototype, built in Lovable, were conducted with vendors and affiliates across the US market, supplemented by past research from the German market.</p>' +
         '<p><strong>The research gave us a clear direction: prioritize confidence, clarity, and sensible defaults over feature depth. Users didn\'t need more features. They needed to trust the ones already there.</strong></p>' +
         '<p>We rebuilt Analytics from the ground up organized around five core capabilities:</p>' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
+        '<ol style="margin:0 0 0 18px">' +
           '<li style="margin-bottom:4px">KPI and metric definitions</li>' +
           '<li style="margin-bottom:4px">A customizable analytics dashboard</li>' +
           '<li style="margin-bottom:4px">Pre-built insight dashboards</li>' +
@@ -1454,13 +1463,13 @@
       // Slide 4 — Key Steps & Challenges
       '<h2 class="slide-title">Key steps &amp; challenges</h2>' +
       '<div class="panel-sunken">' +
-        '<ol style="margin:0 0 0 18px;line-height:1.5">' +
-          '<li style="margin-bottom:6px"><strong>User research first:</strong> Before designing anything, we ran semi-structured interviews with 4 US-based vendors and affiliates, supplemented by past German market research. The key insight: this was not a feature problem, it was a trust and communication problem. Users wanted speed and accuracy, not complexity.</li>' +
-          '<li style="margin-bottom:6px"><strong>Defining the MVP scope:</strong> With a clear research foundation, we made a deliberate decision to prioritize usability over feature depth. Advanced functionality, including exports, additional KPIs and automation, was explicitly deferred to next iterations. Our MVP focuses entirely on making the existing experience feel safe and intuitive.</li>' +
-          '<li style="margin-bottom:6px"><strong>Designing for confidence, not just usability:</strong> Every design decision was filtered through one question: does this make the user feel more in control? This led to key choices like transparent KPI tooltips showing calculation logic, auto-saved customizations so users never fear losing work, and a clear undo mechanism for every dashboard change.</li>' +
-          '<li style="margin-bottom:6px"><strong>Prototype and validate:</strong> A working prototype was built in Lovable and used directly in interviews and in stakeholder alignment. This allowed us to test real interactions, with users and internally, and also to get more buy-in from stakeholders.</li>' +
-          '<li style="margin-bottom:6px"><strong>Balancing vendor and affiliate needs:</strong> Research revealed a meaningful divergence between vendor and affiliate use cases. Affiliates needed campaign-level performance views, vendors needed deeper product and affiliate drill-downs. The MVP addresses shared needs first, with divergent flows flagged for future iterations.</li>' +
-          '<li style="margin-bottom:6px"><strong>Documentation and hand-off:</strong> Due to the size of the project, it was broken down into epics for engineers to implement it progressively. It consists of eight epics, from basic KPIs displays to the MVPs onboarding, with shared components created exclusively for the new analytics platform.</li>' +
+        '<ol style="margin:0 0 0 18px">' +
+          '<li style="margin-bottom:4px"><strong>User research first:</strong> Before designing anything, we ran semi-structured interviews with 4 US-based vendors and affiliates, supplemented by past German market research. The key insight: this was not a feature problem, it was a trust and communication problem. Users wanted speed and accuracy, not complexity.</li>' +
+          '<li style="margin-bottom:4px"><strong>Defining the MVP scope:</strong> With a clear research foundation, we made a deliberate decision to prioritize usability over feature depth. Advanced functionality, including exports, additional KPIs and automation, was explicitly deferred to next iterations. Our MVP focuses entirely on making the existing experience feel safe and intuitive.</li>' +
+          '<li style="margin-bottom:4px"><strong>Designing for confidence, not just usability:</strong> Every design decision was filtered through one question: does this make the user feel more in control? This led to key choices like transparent KPI tooltips showing calculation logic, auto-saved customizations so users never fear losing work, and a clear undo mechanism for every dashboard change.</li>' +
+          '<li style="margin-bottom:4px"><strong>Prototype and validate:</strong> A working prototype was built in Lovable and used directly in interviews and in stakeholder alignment. This allowed us to test real interactions, with users and internally, and also to get more buy-in from stakeholders.</li>' +
+          '<li style="margin-bottom:4px"><strong>Balancing vendor and affiliate needs:</strong> Research revealed a meaningful divergence between vendor and affiliate use cases. Affiliates needed campaign-level performance views, vendors needed deeper product and affiliate drill-downs. The MVP addresses shared needs first, with divergent flows flagged for future iterations.</li>' +
+          '<li style="margin-bottom:4px"><strong>Documentation and hand-off:</strong> Due to the size of the project, it was broken down into epics for engineers to implement it progressively. It consists of eight epics, from basic KPIs displays to the MVPs onboarding, with shared components created exclusively for the new analytics platform.</li>' +
           '<li><strong>Smooth release:</strong> Before the release we ran an extensive QA covering most common scenarios from our different types of users (new vendor, experienced vendor, affiliate, multi-account vendor). As well, to avoid impacting the current user experience negatively, we are doing a progressive gradual rollout with a control group, to be able to discover any issues and react quickly.</li>' +
         '</ol>' +
       '</div>',
@@ -1478,7 +1487,7 @@
         '</div>' +
         '<div class="panel-sunken">' +
           '<h3>What we learned</h3>' +
-          '<ol style="margin:0 0 0 18px;padding:0;line-height:1.5">' +
+          '<ol style="margin:0 0 0 18px;padding:0">' +
             '<li style="margin-bottom:6px"><strong>Fear is a design problem.</strong> Users weren\'t disengaged because the data wasn\'t useful. They were disengaged because the experience felt risky.</li>' +
             '<li style="margin-bottom:6px"><strong>Defaults matter more than flexibility.</strong> The most common complaint wasn\'t "I can\'t do what I want." It was "I don\'t know where to start." Intuitive defaults reduce the learning curve more than any new feature could.</li>' +
             '<li><strong>AI-powered prototyping proved its value.</strong> Using a working Lovable prototype instead of static designs uncovered interaction issues that a Figma prototype wouldn\'t have caught, and built more credibility with stakeholders.</li>' +
@@ -1491,24 +1500,6 @@
       '</div>'
     ];
 
-
-    /* ── Mobile share button ────────────────────────────── */
-    var mobileShareBtn = document.getElementById('mobile-share-btn');
-    if (mobileShareBtn) {
-      mobileShareBtn.addEventListener('click', function () {
-        if (navigator.share) {
-          navigator.share({
-            title: 'Sebastián Moron — Portfolio',
-            url: window.location.href
-          });
-        } else {
-          navigator.clipboard.writeText(window.location.href).then(function () {
-            mobileShareBtn.textContent = 'Link copied!';
-            setTimeout(function () { mobileShareBtn.textContent = 'Share Portfolio'; }, 2000);
-          });
-        }
-      });
-    }
 
   });
 })();

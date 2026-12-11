@@ -9,94 +9,102 @@
   <meta property="og:description" content="I'm Sebastián, a Product Designer based in Valencia, Spain. Review my portfolio to learn a bit more about myself and my recent projects.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://smoronoliva.com">
-  <meta property="og:image" content="https://smoronoliva.com/references/og-preview.png">
+  <meta property="og:image" content="https://smoronoliva.com/references/web/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="references/logos/Favicon white.png">
   <link rel="stylesheet" href="css/win95.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap">
 </head>
 <body>
 
-  <!-- Desktop Icons -->
+  <!-- Desktop Icons: three groups laid out by CSS grid; each wraps into extra columns on short screens -->
   <div class="desktop-icons">
-    <div class="desktop-icon" data-window="about">
-      <span class="icon-glyph">👤</span>
-      <span class="icon-label">About Me</span>
+    <div class="icon-group" data-group="apps">
+      <div class="desktop-icon" data-window="decor-recycle">
+        <img class="icon-thumb" width="36" height="36" src="references/web/icons/recycle-bin.png" alt="Recycle Bin">
+        <span class="icon-label">Recycle Bin</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-notepad">
+        <img class="icon-thumb" width="36" height="36" src="references/icons/notepad.webp" alt="Notepad">
+        <span class="icon-label">Notepad</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-calculator">
+        <img class="icon-thumb" width="36" height="36" src="references/web/icons/calculator.png" alt="Calculator">
+        <span class="icon-label">Calculator</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-wmp">
+        <img class="icon-thumb" width="36" height="36" src="references/web/icons/media-player.png" alt="Windows Media Player">
+        <span class="icon-label">Media Player</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-paint">
+        <img class="icon-thumb" width="36" height="36" src="references/icons/paint.webp" alt="Paint">
+        <span class="icon-label">Paint</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-msn">
+        <img class="icon-thumb" width="36" height="36" src="references/web/icons/msn.png" alt="MSN Messenger">
+        <span class="icon-label">MSN Messenger</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-nfs">
+        <img class="icon-thumb" width="36" height="36" src="references/icons/need for speed.webp" alt="Need for Speed 2">
+        <span class="icon-label">Need for Speed 2</span>
+      </div>
+      <div class="desktop-icon" data-window="decor-aoe">
+        <img class="icon-thumb" width="36" height="36" src="references/web/icons/age-of-empires.png" alt="Age of Empires II">
+        <span class="icon-label">Age of Empires II</span>
+      </div>
     </div>
-    <div class="desktop-icon" data-window="projects">
-      <span class="icon-glyph">🏗️</span>
-      <span class="icon-label">Projects</span>
+    <div class="icon-group" data-group="photos">
+      <div class="desktop-icon" data-window="photo-bocas-del-toro">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/bocas-del-toro.jpg" alt="Bocas del Toro">
+        <span class="icon-label">Bocas del Toro</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-morocco">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/morocco.jpg" alt="Morocco">
+        <span class="icon-label">Morocco</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-cusco">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/machu-picchu.jpg" alt="Machu Picchu">
+        <span class="icon-label">Machu Picchu</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-sporting-cristal">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/sporting-cristal.jpg" alt="Sporting Cristal">
+        <span class="icon-label">Sporting Cristal</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-jiu-jitsu">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/jiu-jitsu.jpg" alt="Jiu Jitsu">
+        <span class="icon-label">Jiu Jitsu</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-santa-marta">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/valencia.jpg" alt="Valencia">
+        <span class="icon-label">Valencia</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-costa-rica">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/costa-rica.jpg" alt="Costa Rica">
+        <span class="icon-label">Costa Rica</span>
+      </div>
+      <div class="desktop-icon" data-window="photo-jungle-trek">
+        <img class="icon-thumb" width="36" height="36" src="references/web/thumbs/jungle-trek.jpg" alt="Santa Marta">
+        <span class="icon-label">Santa Marta</span>
+      </div>
     </div>
-    <div class="desktop-icon" data-window="experience">
-      <span class="icon-glyph">💼</span>
-      <span class="icon-label">Experience</span>
-    </div>
-    <div class="desktop-icon" data-window="contact">
-      <span class="icon-glyph">✉️</span>
-      <span class="icon-label">Contact</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-bocas-del-toro">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Bocas del Toro.JPG" alt="Bocas del Toro">
-      <span class="icon-label">Bocas del Toro</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-morocco">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Morocco.JPG" alt="Morocco">
-      <span class="icon-label">Morocco</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-cusco">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Machu Picchu.jpeg" alt="Machu Picchu">
-      <span class="icon-label">Machu Picchu</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-santa-marta">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Valencia.JPG" alt="Valencia">
-      <span class="icon-label">Valencia</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-costa-rica">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Costa Rica.jpeg" alt="Costa Rica">
-      <span class="icon-label">Costa Rica</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-jungle-trek">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Jungle trek.jpeg" alt="Santa Marta">
-      <span class="icon-label">Santa Marta</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-jiu-jitsu">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Jiu Jitsu.jpeg" alt="Jiu Jitsu">
-      <span class="icon-label">Jiu Jitsu</span>
-    </div>
-    <div class="desktop-icon" data-window="photo-sporting-cristal">
-      <img loading="lazy" class="icon-thumb" src="references/about-me/Sporting Cristal.jpeg" alt="Sporting Cristal">
-      <span class="icon-label">Sporting Cristal</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-recycle">
-      <img loading="lazy" class="icon-thumb" src="references/icons/recycle-bin.webp" alt="Recycle Bin">
-      <span class="icon-label">Recycle Bin</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-aoe">
-      <img loading="lazy" class="icon-thumb" src="references/icons/age of empires.png" alt="Age of Empires II">
-      <span class="icon-label">Age of Empires II</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-nfs">
-      <img loading="lazy" class="icon-thumb" src="references/icons/need for speed.webp" alt="Need for Speed 2">
-      <span class="icon-label">Need for Speed 2</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-paint">
-      <img loading="lazy" class="icon-thumb" src="references/icons/paint.webp" alt="Paint">
-      <span class="icon-label">Paint</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-wmp">
-      <img loading="lazy" class="icon-thumb" src="references/icons/media player.png" alt="Windows Media Player">
-      <span class="icon-label">Windows Media Player</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-notepad">
-      <img loading="lazy" class="icon-thumb" src="references/icons/notepad.webp" alt="Notepad">
-      <span class="icon-label">Notepad</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-calculator">
-      <img loading="lazy" class="icon-thumb" src="references/icons/calculator.png" alt="Calculator">
-      <span class="icon-label">Calculator</span>
-    </div>
-    <div class="desktop-icon" data-window="decor-msn">
-      <img loading="lazy" class="icon-thumb" src="references/icons/msn.png" alt="MSN Messenger">
-      <span class="icon-label">MSN Messenger</span>
+    <div class="icon-group" data-group="portfolio">
+      <div class="desktop-icon" data-window="about">
+        <span class="icon-glyph">👤</span>
+        <span class="icon-label">About Me</span>
+      </div>
+      <div class="desktop-icon" data-window="projects">
+        <span class="icon-glyph">🏗️</span>
+        <span class="icon-label">Projects</span>
+      </div>
+      <div class="desktop-icon" data-window="experience">
+        <span class="icon-glyph">💼</span>
+        <span class="icon-label">Experience</span>
+      </div>
+      <div class="desktop-icon" data-window="contact">
+        <span class="icon-glyph">✉️</span>
+        <span class="icon-label">Contact</span>
+      </div>
     </div>
   </div>
 
@@ -153,42 +161,22 @@
       <div class="panel-sunken project-card">
         <h3>🌐 New portfolio website</h3>
         <p>Vibe-coded a Windows XP themed portfolio that shares my professional experience and brings back nostalgia from my teenage years.</p>
-        <div class="tech-tags">
-          <span class="tech-tag">Claude Code</span>
-          <span class="tech-tag">GitHub</span>
-          <span class="tech-tag">Terminal</span>
-        </div>
-        <div><a href="#" class="btn" id="share-portfolio-btn">Share Project</a></div>
+        <div class="project-actions"><a href="#" class="btn" id="share-portfolio-btn">Share Project</a></div>
       </div>
       <div class="panel-sunken project-card">
         <h3>📊 A new analytics platform to increase engagement</h3>
         <p>Rebuilt Digistore24's analytics platform to increase weekly user engagement from 30% to 35%, through a simpler, more intuitive experience that users can explore without fear.</p>
-        <div class="tech-tags">
-          <span class="tech-tag">Lovable</span>
-          <span class="tech-tag">Figma</span>
-          <span class="tech-tag">PostHog</span>
-        </div>
-        <div><a href="#" class="btn" data-case-study="analytics">View Project</a></div>
+        <div class="project-actions"><a href="#" class="btn" data-case-study="analytics">View Project</a></div>
       </div>
       <div class="panel-sunken project-card">
         <h3>🚀 New onboarding to increase retention</h3>
         <p>Led the design and implementation of a new onboarding into Torre's talent seeker platform that increased user retention by 7%.</p>
-        <div class="tech-tags">
-          <span class="tech-tag">Figma</span>
-          <span class="tech-tag">Metabase</span>
-          <span class="tech-tag">Chrome DevTools</span>
-        </div>
-        <div><a href="#" class="btn" data-case-study="onboarding">View Project</a></div>
+        <div class="project-actions"><a href="#" class="btn" data-case-study="onboarding">View Project</a></div>
       </div>
       <div class="panel-sunken project-card">
         <h3>🔍 Building the foundation to understand Torre's users</h3>
         <p>Interviewed Torre's users to understand the company's perceived value and proposed new initiatives based on the insights discovered.</p>
-        <div class="tech-tags">
-          <span class="tech-tag">Zoom</span>
-          <span class="tech-tag">Notion</span>
-          <span class="tech-tag">Pen &amp; Paper</span>
-        </div>
-        <div><a href="#" class="btn" data-case-study="user-interviews">View Project</a></div>
+        <div class="project-actions"><a href="#" class="btn" data-case-study="user-interviews">View Project</a></div>
       </div>
     </div>
   </template>
@@ -297,25 +285,6 @@
     </div>
   </template>
 
-  <!-- Mobile Screen -->
-  <div id="mobile-screen">
-    <div class="win95-dialog">
-      <div class="title-bar">
-        <span class="title-bar-text">Oops!</span>
-      </div>
-      <div class="dialog-body">
-        <span class="dialog-icon">⚠️</span>
-        <div class="dialog-text">
-          <p>Like the old school Windows XP, this portfolio was built to be experienced on computers.</p>
-          <p>Please open it on a desktop or laptop for an optimal experience.</p>
-        </div>
-      </div>
-      <div class="dialog-buttons">
-        <button class="btn" id="mobile-share-btn">Share Portfolio</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Welcome Dialog -->
   <div class="dialog-overlay hidden" id="welcome-dialog">
     <div class="win95-dialog">
@@ -330,7 +299,7 @@
         <div class="dialog-text">
           <p><strong>Hello, I'm Sebastián!</strong></p>
           <p>Welcome to my portfolio, I built it using Claude Code. It replicates how my desktop looked when I was a kid.</p>
-          <p>Double-click on any desktop icon to discover more about me.</p>
+          <p><span class="desktop-only">Double-click on any desktop icon to discover more about me.</span><span class="phone-only">Tap Start to discover more about me.</span></p>
         </div>
       </div>
       <div class="dialog-buttons">
@@ -362,19 +331,37 @@
   </div>
 
   <!-- Start Menu -->
-  <div class="start-menu" id="start-menu" style="display:none;">
-    <div class="start-menu-item" id="start-reset-icons">
-      <span>🔄</span> Reset icon positions
+  <div class="start-menu" id="start-menu" hidden>
+    <div class="start-menu-header">
+      <img src="references/logos/Logo white.png" alt="">
+      <span>Sebastián Morón</span>
+    </div>
+    <div class="start-menu-items">
+      <button class="start-menu-item" data-window="about"><span class="start-menu-icon">👤</span>About Me</button>
+      <button class="start-menu-item" data-window="projects"><span class="start-menu-icon">🏗️</span>Projects</button>
+      <button class="start-menu-item" data-window="experience"><span class="start-menu-icon">💼</span>Experience</button>
+      <button class="start-menu-item" data-window="contact"><span class="start-menu-icon">✉️</span>Contact</button>
+      <!-- Phone only: everything else, A–Z (the desktop has icons for these) -->
+      <div class="start-menu-divider phone-only" role="separator"></div>
+      <button class="start-menu-item phone-only" data-window="decor-aoe"><span class="start-menu-icon"><img src="references/web/icons/age-of-empires.png" alt="" width="24" height="24"></span>Age of Empires II</button>
+      <button class="start-menu-item phone-only" data-window="decor-calculator"><span class="start-menu-icon"><img src="references/web/icons/calculator.png" alt="" width="24" height="24"></span>Calculator</button>
+      <button class="start-menu-item phone-only" data-window="decor-wmp"><span class="start-menu-icon"><img src="references/web/icons/media-player.png" alt="" width="24" height="24"></span>Media Player</button>
+      <button class="start-menu-item phone-only" data-window="decor-msn"><span class="start-menu-icon"><img src="references/web/icons/msn.png" alt="" width="24" height="24"></span>MSN Messenger</button>
+      <button class="start-menu-item phone-only" data-window="decor-nfs"><span class="start-menu-icon"><img src="references/icons/need for speed.webp" alt="" width="24" height="24"></span>Need for Speed 2</button>
+      <button class="start-menu-item phone-only" data-window="decor-notepad"><span class="start-menu-icon"><img src="references/icons/notepad.webp" alt="" width="24" height="24"></span>Notepad</button>
+      <button class="start-menu-item phone-only" data-window="decor-paint"><span class="start-menu-icon"><img src="references/icons/paint.webp" alt="" width="24" height="24"></span>Paint</button>
+      <button class="start-menu-item phone-only" data-window="pictures"><span class="start-menu-icon">🖼️</span>Pictures</button>
+      <button class="start-menu-item phone-only" data-window="decor-recycle"><span class="start-menu-icon"><img src="references/web/icons/recycle-bin.png" alt="" width="24" height="24"></span>Recycle Bin</button>
     </div>
   </div>
 
   <!-- Taskbar -->
   <div class="taskbar">
-    <button class="taskbar-start-btn"><img src="references/logos/Logo white.png" alt=""> Start</button>
+    <button class="taskbar-start-btn" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu"><img src="references/logos/Logo white.png" alt=""> Start</button>
     <div class="taskbar-separator"></div>
     <div id="taskbar-windows"></div>
     <div class="taskbar-tray">
-      <span>📍 Valencia, Spain</span>
+      <span class="taskbar-tray-location">📍 Valencia, Spain</span>
       <span class="taskbar-tray-sep"></span>
       <span id="taskbar-clock">00:00</span>
     </div>

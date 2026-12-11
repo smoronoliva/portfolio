@@ -1,20 +1,53 @@
 :root {
   --xp-desktop:     #236bcc;
-  --xp-window-bg:   #ece9d8;
-  --xp-white:       #ffffff;
   --xp-border:      #0a246a;
   --xp-navy:        #0a246a;
   --xp-highlight:   #316ac5;
+  --xp-grey:        #d4d0c8; /* classic XP control grey: scrollbar track, image placeholders, loader */
   --xp-font:        Tahoma, 'MS Sans Serif', Arial, sans-serif;
+
+  /* Whites: every light colour on the site comes from this list */
+  --xp-paper:        #f6f5f0;                /* flat light surfaces: panels, Start menu, Notepad, Calculator display, cards */
+  --xp-window-bg:    #ece9d8;                /* XP cream: window interiors, tool tags */
+  --xp-white:        #ffffff;                /* only for text on blue and 3D highlight lines, never backgrounds */
+  --xp-tint:         #dce8fb;                /* light blue hover on white-ish surfaces (Start menu, Contact links). On cream/grey and the wallpaper use --xp-highlight */
+  --xp-bevel-light:  #f0ede4;                /* light top of raised controls' gradients */
+  --xp-white-subtle: rgba(255,255,255,0.25); /* faint lines/shine over blue: separators, tray, title-bar buttons */
+  --xp-white-strong: rgba(255,255,255,0.8);  /* strong shine: button highlight, icon focus outline */
+
+  /* Type scale: every text size on the site comes from this list.
+     (Emoji/icon sizes such as .icon-glyph and .dialog-icon are icon dimensions, not type.) */
+  --fs-body:           12px; /* all body text, dates, metric labels, plus XP chrome: buttons, taskbar, icon labels, title bars, status bars */
+  --fs-heading:        14px; /* section headings (h3), Start menu items, Start button, Notepad's monospace text */
+  --fs-slide:          16px; /* case-study slide titles, Start menu header */
+  --fs-window-heading: 18px; /* window headings (h1), Calculator display */
+  --fs-display:        30px; /* big impact numbers on case-study slides */
+
+  /* Line heights: every line-height on the site comes from this list. */
+  --lh-body:  1.5;  /* multi-line reading text: paragraphs, lists, dialogs, captions, Notepad, metric labels */
+  --lh-tight: 1.25; /* headings, desktop icon labels, and the page default for one-line chrome */
+  --lh-none:  1;    /* single-line controls and the big display numbers */
+  /* Window sizes: every window uses one of these (Calculator is the only exception, 224px wide) */
+  --win-s-w:   480px; /* Small: Contact. Height fits content */
+  --win-m-w:   600px; /* Medium: Notepad, Media Player, Paint */
+  --win-m-h:   480px;
+  --win-l-w:   720px; /* Large: About Me, Projects, Experience. Height fits content, up to --win-l-h, then scrolls */
+  --win-l-h:   600px;
+  --win-xl-w:  800px; /* Extra large: photos, case studies */
+  --win-xl-h:  600px;
 }
 
 /* ── Global reset ───────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button, input, select, textarea { line-height: var(--lh-tight); } /* browsers don't inherit line-height into form controls */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   background: var(--xp-desktop);
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-tight);
   overflow: hidden;
   color: #000;
 }
@@ -25,20 +58,6 @@ body::before {
   inset: 0 0 30px 0;
   background: url('../references/mj.webp') center / cover no-repeat;
   z-index: 0;
-}
-
-/* ── Utility ────────────────────────────────────────────── */
-.raised {
-  border: 1px solid #7f9db9;
-  background: var(--xp-window-bg);
-  border-radius: 3px;
-}
-
-.sunken {
-  border: 1px solid #7f9db9;
-  background: var(--xp-white);
-  border-radius: 2px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.12);
 }
 
 /* ── Window ─────────────────────────────────────────────── */
@@ -60,15 +79,6 @@ body::before {
   display: none;
 }
 
-.win95-window.maximized {
-  position: fixed;
-  inset: 0 0 30px 0;
-  z-index: 100;
-  width: auto !important;
-  max-height: none !important;
-  border-radius: 0;
-}
-
 /* Title bar */
 .title-bar {
   background: linear-gradient(to bottom,
@@ -79,7 +89,7 @@ body::before {
     #2e72d8 100%
   );
   border-top: 1px solid #7cb5fc;
-  color: #fff;
+  color: var(--xp-white);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,7 +113,7 @@ body::before {
 
 .title-bar-text {
   font-weight: bold;
-  font-size: 12px;
+  font-size: var(--fs-body);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -123,8 +133,8 @@ body::before {
   border-radius: 4px;
   border: 1px solid rgba(0,0,0,0.35);
   background: linear-gradient(to bottom, #6e90e8, #3060c8 40%, #1f50b0 60%, #3060c8);
-  color: #fff;
-  font-size: 10px;
+  color: var(--xp-white);
+  font-size: var(--fs-body);
   font-weight: bold;
   cursor: pointer;
   display: flex;
@@ -133,11 +143,10 @@ body::before {
   padding: 0;
   font-family: var(--xp-font);
   text-shadow: 0 1px 1px rgba(0,0,0,0.5);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  box-shadow: inset 0 1px 0 var(--xp-white-subtle);
 }
 
 /* Close button — red */
-.title-bar-btn.js-window-close,
 .title-bar-btn.spa-btn-close,
 #dialog-close-btn {
   background: linear-gradient(to bottom, #f09080, #c84030 40%, #a82818 60%, #c84030);
@@ -149,11 +158,6 @@ body::before {
   height: 10px;
   display: block;
   object-fit: contain;
-}
-
-/* Maximize button */
-.spa-btn-maximize {
-  font-size: 0;
 }
 
 .title-bar-btn:active {
@@ -184,7 +188,7 @@ body::before {
 
 .menu-bar-item:hover {
   background: var(--xp-highlight);
-  color: #fff;
+  color: var(--xp-white);
 }
 
 /* Window body */
@@ -193,6 +197,7 @@ body::before {
   overflow-y: auto;
   flex: 1;
   background: var(--xp-window-bg);
+  font-size: var(--fs-body);
 }
 
 /* Status bar */
@@ -208,25 +213,25 @@ body::before {
   border: 1px solid #7f9db9;
   padding: 1px 6px;
   flex: 1;
-  font-size: 11px;
+  font-size: var(--fs-body);
   background: var(--xp-window-bg);
   border-radius: 2px;
 }
 
 /* ── Button ─────────────────────────────────────────────── */
 .btn {
-  background: linear-gradient(to bottom, #f0f0e8 0%, #deded8 45%, #cecec8 50%, #deded8 100%);
+  background: linear-gradient(to bottom, var(--xp-bevel-light) 0%, #deded8 45%, #cecec8 50%, #deded8 100%);
   border: 1px solid #7f9db9;
   border-radius: 3px;
   padding: 4px 14px;
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
   cursor: pointer;
   display: inline-block;
   text-decoration: none;
   color: #000;
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: inset 0 1px 0 var(--xp-white-strong);
 }
 
 .btn:hover {
@@ -280,10 +285,10 @@ body::before {
   border: 1px solid #1e6a0a;
   border-radius: 0 13px 13px 0;
   font-family: var(--xp-font);
-  font-size: 13px;
+  font-size: var(--fs-heading);
   font-weight: bold;
   font-style: italic;
-  color: #fff;
+  color: var(--xp-white);
   cursor: pointer;
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   box-shadow: 1px 0 6px rgba(0,0,0,0.4);
@@ -302,35 +307,84 @@ body::before {
   position: fixed;
   bottom: 30px;
   left: 0;
-  background: var(--xp-window-bg);
-  border: 1px solid #7f9db9;
-  box-shadow: 2px -2px 6px rgba(0,0,0,0.3);
-  min-width: 200px;
+  width: 240px;
+  background: var(--xp-paper);
+  border: 1px solid #0a246a;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 2px -2px 8px rgba(0,0,0,0.4);
+  overflow: hidden;
   z-index: 1500;
-  padding: 2px 0;
+}
+
+.start-menu[hidden] {
+  display: none;
+}
+
+.start-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(to bottom, #1f6fd8 0%, #3a8af0 8%, #1d5fc8 90%, #1450b0 100%);
+  border-bottom: 2px solid #e8933a;
+  color: var(--xp-white);
+  font-family: var(--xp-font);
+  font-size: var(--fs-slide);
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.start-menu-header img {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: 2px solid var(--xp-white);
+  border-radius: 3px;
+  background: #1a1a1a;
+}
+
+.start-menu-items {
+  padding: 4px 0;
 }
 
 .start-menu-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 16px 5px 10px;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  text-align: left;
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-heading);
+  color: #000;
   cursor: pointer;
   white-space: nowrap;
-  color: #000;
 }
 
-.start-menu-item:hover {
-  background: var(--xp-highlight);
-  color: #fff;
+.start-menu-icon {
+  font-size: 20px;
+  line-height: var(--lh-none);
+  width: 24px;
+  text-align: center;
+}
+
+.start-menu-item:hover,
+.start-menu-item:focus-visible {
+  background: var(--xp-tint); /* light, so the dark icons stay readable */
+  color: #0a246a;
+  outline: none;
+}
+
+.taskbar-start-btn.active {
+  background: linear-gradient(to bottom, #3a9010 0%, #4aaa1a 50%, #74c236 100%);
 }
 
 .taskbar-separator {
   width: 1px;
   height: 22px;
-  background: rgba(255,255,255,0.25);
+  background: var(--xp-white-subtle);
   margin: 0 2px;
 }
 
@@ -339,8 +393,8 @@ body::before {
   border: 1px solid #4a94ea;
   border-radius: 3px;
   font-family: var(--xp-font);
-  font-size: 11px;
-  color: #fff;
+  font-size: var(--fs-body);
+  color: var(--xp-white);
   padding: 2px 8px;
   cursor: pointer;
   height: 22px;
@@ -361,15 +415,15 @@ body::before {
 .taskbar-tray {
   margin-left: auto;
   background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid var(--xp-white-subtle);
   border-radius: 3px;
   padding: 2px 10px;
   height: 22px;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: #fff;
+  font-size: var(--fs-body);
+  color: var(--xp-white);
   white-space: nowrap;
   text-shadow: 0 1px 1px rgba(0,0,0,0.5);
 }
@@ -377,38 +431,48 @@ body::before {
 .taskbar-tray-sep {
   width: 1px;
   height: 12px;
-  background: rgba(255,255,255,0.35);
+  background: var(--xp-white-subtle);
 }
 
 /* ── Desktop icons ──────────────────────────────────────── */
+/* Three groups side by side. Each group fills top-to-bottom and wraps
+   into another column when the screen is too short to fit it. */
 .desktop-icons {
   position: fixed;
   inset: 0 0 30px 0;
+  padding: 16px;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
   pointer-events: none;
   z-index: 10;
+  --icon-row: 94px; /* fits a 2-line label plus a gap */
+}
+
+.icon-group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, var(--icon-row, 100px));
+  grid-auto-columns: 76px;
+  column-gap: 16px;
+  height: 100%;
 }
 
 .desktop-icon {
-  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: start;
   gap: 4px;
-  cursor: grab;
+  cursor: pointer;
   text-decoration: none;
-  color: #fff;
-  width: 72px;
+  color: var(--xp-white);
+  width: 76px;
   text-align: center;
   padding: 4px;
   border-radius: 4px;
   user-select: none;
   pointer-events: all;
-}
-
-.desktop-icon.dragging {
-  cursor: grabbing;
-  opacity: 0.85;
-  z-index: 500;
 }
 
 .desktop-icon.selected {
@@ -422,7 +486,7 @@ body::before {
 }
 
 .desktop-icon:focus {
-  outline: 1px dotted rgba(255,255,255,0.8);
+  outline: 1px dotted var(--xp-white-strong);
   background: rgba(49,106,197,0.4);
 }
 
@@ -434,19 +498,20 @@ body::before {
 
 .icon-glyph {
   font-size: 32px;
-  line-height: 1;
+  line-height: 36px; /* same height as the 36px image icons, so labels line up */
+  height: 36px;
   display: block;
   filter: drop-shadow(1px 1px 3px rgba(0,0,0,0.5));
 }
 
 .icon-label {
-  font-size: 11px;
+  font-size: var(--fs-body);
   font-family: var(--xp-font);
   text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
   word-break: break-word;
-  line-height: 1.3;
+  line-height: var(--lh-tight);
   padding: 1px 4px;
-  color: #fff;
+  color: var(--xp-white);
 }
 
 /* ── Dialog ─────────────────────────────────────────────── */
@@ -492,7 +557,7 @@ body::before {
 
 .dialog-text p {
   margin-bottom: 8px;
-  line-height: 1.5;
+  line-height: var(--lh-body);
 }
 
 .dialog-buttons {
@@ -503,35 +568,18 @@ body::before {
 }
 
 /* ── Content panels ─────────────────────────────────────── */
-.panel-raised {
-  background: var(--xp-window-bg);
-  border: 1px solid #7f9db9;
-  border-radius: 3px;
-  padding: 8px;
-  box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-}
-
 .panel-sunken {
-  background: var(--xp-white);
+  background: var(--xp-paper);
   border: 1px solid #7f9db9;
   border-radius: 2px;
   padding: 8px;
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
 }
 
-/* ── Desktop page centering ─────────────────────────────── */
-.desktop-page {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 16px 44px;
-}
-
 /* ── Typography ─────────────────────────────────────────── */
 h1 {
   font-family: var(--xp-font);
-  font-size: 16px;
+  font-size: var(--fs-window-heading);
   font-weight: bold;
   margin-bottom: 12px;
   color: var(--xp-navy);
@@ -539,7 +587,7 @@ h1 {
 
 h2 {
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-heading);
   font-weight: bold;
   margin-bottom: 8px;
   border-bottom: 1px solid #b5b0a0;
@@ -549,22 +597,23 @@ h2 {
 
 h3 {
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-heading);
   font-weight: bold;
   margin-bottom: 4px;
 }
 
-p { line-height: 1.6; margin-bottom: 8px; }
+p { line-height: var(--lh-body); margin-bottom: 8px; }
 
 ul { padding-left: 18px; }
-ul li { margin-bottom: 3px; line-height: 1.5; }
+ul li { margin-bottom: 3px; }
+li { line-height: var(--lh-body); }
 
 a { color: var(--xp-highlight); }
 
 /* ── XP scrollbar ───────────────────────────────────────── */
 ::-webkit-scrollbar { width: 16px; height: 16px; }
 
-::-webkit-scrollbar-track { background: #d4d0c8; }
+::-webkit-scrollbar-track { background: var(--xp-grey); }
 
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(to right, #c0bcb4, #e0dcd4 40%, #d0ccc4);
@@ -573,19 +622,15 @@ a { color: var(--xp-highlight); }
 }
 
 ::-webkit-scrollbar-button {
-  background: linear-gradient(to bottom, #e8e4dc, #c8c4bc);
+  background: linear-gradient(to bottom, var(--xp-bevel-light), #c8c4bc);
   border: 1px solid #7f9db9;
   width: 16px;
   height: 16px;
 }
 
-::-webkit-scrollbar-corner { background: #d4d0c8; }
+::-webkit-scrollbar-corner { background: var(--xp-grey); }
 
 /* ── Layout helpers ─────────────────────────────────────── */
-.two-col { display: flex; gap: 8px; }
-.two-col-main { flex: 1; min-width: 0; }
-.two-col-side  { width: 200px; flex-shrink: 0; }
-
 .project-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -593,17 +638,7 @@ a { color: var(--xp-highlight); }
 }
 
 .project-card { display: flex; flex-direction: column; gap: 6px; }
-.project-card .tech-tags { margin-top: auto; }
-
-.tech-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-
-.tech-tag {
-  border: 1px solid #7f9db9;
-  background: #f2f1ee;
-  padding: 1px 5px;
-  font-size: 10px;
-  border-radius: 2px;
-}
+.project-card .project-actions { margin-top: auto; } /* buttons line up at the bottom of each card */
 
 .job-entry { margin-bottom: 8px; }
 
@@ -614,7 +649,7 @@ a { color: var(--xp-highlight); }
   margin-bottom: 4px;
 }
 
-.job-date { font-size: 10px; color: #666; white-space: nowrap; }
+.job-date { font-size: var(--fs-body); color: #666; white-space: nowrap; }
 
 .contact-links { display: flex; flex-direction: column; gap: 6px; }
 
@@ -625,16 +660,16 @@ a { color: var(--xp-highlight); }
   padding: 6px 8px;
   text-decoration: none;
   color: #000;
-  font-size: 11px;
+  font-size: var(--fs-body);
   border-radius: 2px;
 }
 
-.contact-link:hover {
-  background: var(--xp-highlight);
-  color: #fff;
+.contact-link:hover,
+.contact-link:focus-visible {
+  background: var(--xp-tint);
+  color: var(--xp-navy);
+  outline: none;
 }
-
-.section-gap { margin-top: 12px; }
 
 /* ── About window layout ────────────────────────────────── */
 .about-bio {
@@ -651,52 +686,6 @@ a { color: var(--xp-highlight); }
   flex: 1;
 }
 
-.about-photo-viewer {
-  display: flex;
-  gap: 8px;
-  height: 300px;
-}
-
-.about-photo-main {
-  flex: 1;
-  min-width: 0;
-  padding: 4px;
-  overflow: hidden;
-}
-
-.about-photo-main img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.about-photo-thumbs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.about-thumb {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  object-fit: cover;
-  cursor: pointer;
-  display: block;
-  border: 2px solid transparent;
-}
-
-.about-thumb:hover {
-  border-color: var(--xp-highlight);
-}
-
-.about-thumb.active {
-  border-color: var(--xp-navy);
-}
-
 /* ── SPA window system ──────────────────────────────────── */
 #desktop-windows {
   position: fixed;
@@ -710,27 +699,22 @@ a { color: var(--xp-highlight); }
   pointer-events: all;
   display: flex;
   flex-direction: column;
-  resize: both;
   overflow: hidden;
-  min-width: 320px;
-  min-height: 100px;
   max-height: calc(100vh - 60px);
 }
 
-/* Window body sizes to content, scrolls only when window is resized smaller */
+/* Window sizes (fixed: no maximize, no resizing). On short screens the
+   .spa-window max-height still wins and the body scrolls. */
+.win-s  { width: var(--win-s-w); }
+.win-m  { width: var(--win-m-w);  height: var(--win-m-h); }
+.win-l  { width: var(--win-l-w);  max-height: min(var(--win-l-h), calc(100vh - 60px)); }
+.win-xl { width: var(--win-xl-w); height: var(--win-xl-h); }
+
+/* Window body sizes to content; scrolls only if content is taller than the window's fixed height */
 .spa-window .window-body {
   min-height: 0;
   overflow-y: auto;
   flex: 0 1 auto;
-}
-
-.spa-window.maximized {
-  position: absolute !important;
-  inset: 0 !important;
-  width: auto  !important;
-  height: auto !important;
-  resize: none !important;
-  border-radius: 0 !important;
 }
 
 /* ── Photo desktop icons ────────────────────────────────── */
@@ -775,9 +759,9 @@ a { color: var(--xp-highlight); }
   border-top: 1px solid #b5b0a0;
   padding: 6px 10px;
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
   color: #333;
-  line-height: 1.5;
+  line-height: var(--lh-body);
 }
 
 /* Experience window — body scrolls through work history */
@@ -798,10 +782,10 @@ a { color: var(--xp-highlight); }
   outline: none;
   resize: none;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--fs-heading); /* monospace renders small (Courier New on Mac), so one step up */
+  line-height: var(--lh-body);
   padding: 4px 6px;
-  background: #fff;
+  background: var(--xp-paper);
   color: #000;
   box-sizing: border-box;
 }
@@ -829,7 +813,7 @@ a { color: var(--xp-highlight); }
 
 .calc-display {
   border: 2px inset #888;
-  background: #fff;
+  background: var(--xp-paper);
   min-width: 0;
 }
 
@@ -838,7 +822,7 @@ a { color: var(--xp-highlight); }
   width: 100%;
   text-align: right;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 18px;
+  font-size: var(--fs-window-heading);
   padding: 4px 6px;
   border: none;
   outline: none;
@@ -858,26 +842,26 @@ a { color: var(--xp-highlight); }
 
 .calc-btn {
   font-family: 'Tahoma', sans-serif;
-  font-size: 11px;
+  font-size: var(--fs-body);
   font-weight: normal;
   padding: 5px 2px;
   cursor: pointer;
-  background: linear-gradient(to bottom, #f0ede4 0%, #d8d4c8 100%);
-  border-top: 1px solid #fff;
-  border-left: 1px solid #fff;
+  background: linear-gradient(to bottom, var(--xp-bevel-light) 0%, #d8d4c8 100%);
+  border-top: 1px solid var(--xp-white);
+  border-left: 1px solid var(--xp-white);
   border-right: 1px solid #888;
   border-bottom: 1px solid #888;
-  box-shadow: inset 1px 1px 0 #fff;
+  box-shadow: inset 1px 1px 0 var(--xp-white);
   color: #000;
   user-select: none;
 }
 
 .calc-btn:active {
-  background: linear-gradient(to bottom, #d8d4c8 0%, #f0ede4 100%);
+  background: linear-gradient(to bottom, #d8d4c8 0%, var(--xp-bevel-light) 100%);
   border-top: 1px solid #888;
   border-left: 1px solid #888;
-  border-right: 1px solid #fff;
-  border-bottom: 1px solid #fff;
+  border-right: 1px solid var(--xp-white);
+  border-bottom: 1px solid var(--xp-white);
   box-shadow: none;
 }
 
@@ -885,8 +869,8 @@ a { color: var(--xp-highlight); }
 .calc-btn-op     { color: #8b0000; }
 .calc-btn-fn     { color: #006400; }
 .calc-btn-action { color: #8b0000; }
-.calc-btn-eq     { background: linear-gradient(to bottom, #dce8f8 0%, #b8d0f0 100%); color: #000; }
-.calc-btn-eq:active { background: linear-gradient(to bottom, #b8d0f0 0%, #dce8f8 100%); }
+.calc-btn-eq     { background: linear-gradient(to bottom, var(--xp-tint) 0%, #b8d0f0 100%); color: #000; }
+.calc-btn-eq:active { background: linear-gradient(to bottom, #b8d0f0 0%, var(--xp-tint) 100%); }
 
 /* Taskbar windows area */
 #taskbar-windows {
@@ -921,7 +905,7 @@ a { color: var(--xp-highlight); }
 
 .case-study-footer .btn {
   height: 24px;
-  line-height: 1;
+  line-height: var(--lh-none);
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -955,7 +939,7 @@ a { color: var(--xp-highlight); }
 }
 
 .cs-counter {
-  font-size: 11px;
+  font-size: var(--fs-body);
   font-family: var(--xp-font);
   color: #555;
   white-space: nowrap;
@@ -963,17 +947,13 @@ a { color: var(--xp-highlight); }
 
 .slide-title {
   font-family: var(--xp-font);
-  font-size: 14px;
+  font-size: var(--fs-slide);
   font-weight: bold;
   color: var(--xp-navy);
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid #b5b0a0;
 }
-
-.slide-meta-panel { margin-bottom: 0; }
-.slide-meta-panel p { margin-bottom: 5px; }
-.slide-meta-panel p:last-child { margin-bottom: 0; }
 
 .metric-cards {
   display: grid;
@@ -983,7 +963,7 @@ a { color: var(--xp-highlight); }
 }
 
 .metric-card {
-  background: var(--xp-white);
+  background: var(--xp-paper);
   border: 1px solid #7f9db9;
   border-radius: 2px;
   padding: 16px 12px;
@@ -997,16 +977,16 @@ a { color: var(--xp-highlight); }
 }
 
 .metric-value {
-  font-size: 30px;
+  font-size: var(--fs-display);
   font-weight: bold;
   color: var(--xp-highlight);
-  line-height: 1;
+  line-height: var(--lh-none);
   font-family: var(--xp-font);
 }
 
 .metric-label {
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   color: #333;
   font-family: var(--xp-font);
 }
@@ -1064,7 +1044,7 @@ a { color: var(--xp-highlight); }
 
 .wmp-now-title {
   font-family: var(--xp-font);
-  font-size: 12px;
+  font-size: var(--fs-body);
   font-weight: bold;
   color: #cce0ff;
   white-space: nowrap;
@@ -1074,7 +1054,7 @@ a { color: var(--xp-highlight); }
 
 .wmp-now-artist {
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
   color: #5577aa;
   white-space: nowrap;
   overflow: hidden;
@@ -1100,7 +1080,7 @@ a { color: var(--xp-highlight); }
 
 .wmp-playlist-item {
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
   color: #6688aa;
   padding: 5px 10px;
   cursor: pointer;
@@ -1117,7 +1097,7 @@ a { color: var(--xp-highlight); }
 
 .wmp-playlist-item.active {
   background: #0f1f3a;
-  color: #fff;
+  color: var(--xp-white);
   border-left: 2px solid #316ac5;
   padding-left: 8px;
 }
@@ -1150,19 +1130,23 @@ a { color: var(--xp-highlight); }
   align-items: center;
   justify-content: center;
   padding: 0;
-  line-height: 1;
+  line-height: var(--lh-none);
 }
 
 .wmp-controls .material-icons {
   font-size: 14px;
-  line-height: 1;
+  line-height: var(--lh-none);
   display: block;
   color: inherit;
 }
 
+.wmp-controls .material-icons svg {
+  display: block;
+}
+
 .wmp-vol-label {
   font-family: var(--xp-font);
-  font-size: 10px;
+  font-size: var(--fs-body);
   color: inherit;
   white-space: nowrap;
 }
@@ -1178,7 +1162,7 @@ a { color: var(--xp-highlight); }
 .wmp-btn:hover {
   background: linear-gradient(to bottom, #3e4e80, #2a3a60);
   border-color: #6a8acc;
-  color: #fff;
+  color: var(--xp-white);
 }
 
 .wmp-btn:active {
@@ -1197,7 +1181,7 @@ a { color: var(--xp-highlight); }
 
 .wmp-viz-select {
   font-family: var(--xp-font);
-  font-size: 11px;
+  font-size: var(--fs-body);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c8deff'/%3E%3C/svg%3E") no-repeat right 8px center,
     linear-gradient(to bottom, #2e2e50, #1e1e38);
@@ -1221,7 +1205,7 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
 .img-wrap {
   position: relative;
   overflow: hidden;
-  background: #d4d0c8;
+  background: var(--xp-grey);
   min-height: 40px;
   display: block;
 }
@@ -1250,11 +1234,11 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
   transform: translateX(-50%);
   width: 140px;
   height: 14px;
-  background: #d4d0c8;
+  background: var(--xp-grey);
   border-top: 1px solid #808080;
   border-left: 1px solid #808080;
-  border-bottom: 1px solid #fff;
-  border-right: 1px solid #fff;
+  border-bottom: 1px solid var(--xp-white);
+  border-right: 1px solid var(--xp-white);
   overflow: hidden;
 }
 
@@ -1271,8 +1255,8 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
     90deg,
     #316ac5 0px,
     #316ac5 12px,
-    #d4d0c8 12px,
-    #d4d0c8 15px
+    var(--xp-grey) 12px,
+    var(--xp-grey) 15px
   );
   animation: xp-marquee 1.4s linear infinite;
 }
@@ -1282,38 +1266,79 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
   to   { left: 100%; }
 }
 
-/* ── Mobile / tablet screen ─────────────────────────────── */
-#mobile-screen {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: var(--xp-desktop);
-  align-items: center;
-  justify-content: center;
-}
+/* ── Phone mode ─────────────────────────────────────────────
+   Phones (and tablets held upright) under 820px wide, plus phones held
+   sideways. The same query is in js/win95.js (phoneQuery). Desktop is
+   untouched: every phone rule lives inside this block. */
+.phone-only { display: none; }
 
-#mobile-screen::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: url('../references/mj.webp') center / cover no-repeat;
-  z-index: 0;
-}
+@media (max-width: 819px), (max-height: 499px) and (pointer: coarse) {
+  .desktop-only { display: none; }
+  span.phone-only { display: inline; }
 
-#mobile-screen .win95-dialog {
-  position: relative;
-  z-index: 1;
-}
+  /* Home screen: wallpaper + taskbar (Start, location and clock) */
+  .desktop-icons,
+  #taskbar-windows { display: none; }
+  .taskbar-tray { margin-left: auto; }
 
-@media (max-width: 768px), (max-height: 600px) {
-  #mobile-screen {
+  /* Start menu: the way into everything */
+  .start-menu {
+    width: min(80vw, 360px);
+    max-height: calc(100% - 38px);
     display: flex;
+    flex-direction: column;
   }
-}
+  .start-menu-items { overflow-y: auto; }
+  .start-menu-item { min-height: 44px; }
+  .start-menu-item.phone-only { display: flex; }
+  .start-menu-icon img { display: block; margin: 0 auto; }
+  .start-menu-divider.phone-only {
+    display: block;
+    height: 1px;
+    margin: 4px 10px;
+    background: #b5b0a0;
+  }
 
-@media (max-width: 450px) {
-  #mobile-screen .win95-dialog {
-    width: 80%;
+  /* Windows: full screen above the taskbar, one at a time, close button only, can't be moved */
+  .spa-window {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    border-radius: 0;
+  }
+  .spa-window .window-body { flex: 1 1 auto; }
+  .spa-btn-minimize,
+  .spa-btn-maximize { display: none; }
+
+  /* Dialogs fit the screen */
+  .win95-dialog { min-width: 0; width: calc(100% - 32px); }
+
+  /* Content stacks into one column */
+  .project-grid { grid-template-columns: 1fr; }
+  .about-three-col { flex-direction: column; }
+  .job-header { flex-wrap: wrap; }
+  .cs-split { flex-direction: column !important; }
+  .cs-split > * { flex: none !important; }
+
+  /* Media Player: playlist under the visualiser */
+  .wmp-body { flex-direction: column; }
+
+  /* Calculator keeps its real size, floating in the middle of the screen */
+  .calculator-window {
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%);
+    width: 224px !important;
+    height: auto !important;
+    border-radius: 8px 8px 0 0;
+  }
+
+  /* Paint and My Pictures: Prev/Next under the caption */
+  .gallery-footer {
+    padding: 6px 10px;
+    background: var(--xp-window-bg);
   }
 }
