@@ -95,6 +95,11 @@ Wallpaper: `body::before { background: url('../references/mj.webp') center / cov
 ### Desktop icons
 Icons are `<div class="desktop-icon" data-window="[id]">` — `div`, not `<a>`. Navigation is handled entirely by JS via `dblclick` (or Enter/Space). Icons are not draggable: they sit in three `.icon-group` containers (apps, photos, portfolio) laid out by CSS grid, filling top-to-bottom and wrapping into extra columns on short screens. Order in the HTML = order on screen.
 
+Some icons open a message box instead of a window (`openFromIcon` → `showMessageBox(title, heading, message, iconSrc)`), from the desktop and the phone Start menu alike. Every box has a bold line and a normal line:
+- Recycle Bin (🗑️): **I think you got it wrong.** / There is no trash in this portfolio.
+- Age of Empires II (its own icon): **Have you finished your homework?** / You can conquer the world after dinner.
+- MSN Messenger (its own icon): **Finish your homework first.** / Your friends will still be online later.
+
 ### Start menu
 `#start-menu` (toggled with the `hidden` attribute) holds shortcuts to About Me, Projects, Experience and Contact: `.start-menu-item[data-window]` buttons that call `openWindow`. Closes on outside click or Escape.
 
@@ -109,11 +114,11 @@ Phone rules (agreed with the owner, keep them):
    - The X always goes through `history.back()`, so X and the back gesture do the same thing.
 3. **The taskbar shows the full tray**: "📍 Valencia, Spain" and the clock. Taskbar window buttons are hidden (only one window exists).
 4. **The Calculator doesn't go full screen.** It keeps its real size, floating in the middle. Every other window is full screen above the taskbar and can't be moved.
-5. **Paint and My Pictures are image viewers with Prev/Next arrows**, dots and swipe, like the case studies (`initGallery`). On desktop, Paint keeps showing one random drawing with no arrows.
+5. **Paint and My Pictures are image viewers with Prev/Next buttons**, dots and swipe, like the case studies (`initGallery`). Paint has the same buttons on desktop and starts on a random drawing.
 
 Also on phones:
 - Home screen is the wallpaper and the taskbar. Desktop icons are hidden.
-- The Start menu (closed by default, 80% wide up to 360px, 44px rows) is the way into everything: the 4 main items, a divider, then `.phone-only` items A–Z: Age of Empires II, Calculator, Media Player, MSN Messenger, Need for Speed 2, Notepad, Paint, Pictures, Recycle Bin. Photos aren't listed individually: **Pictures** opens a phone-only viewer (`configs.pictures`) with every photo, A–Z.
+- The Start menu (closed by default, 80% wide up to 360px, 44px rows) is the way into everything: the 4 main items, a divider, then `.phone-only` items A–Z: Age of Empires II, Calculator, Media Player, MSN Messenger, Notepad, Paint, Pictures, Recycle Bin. Photos aren't listed individually: **Pictures** opens a phone-only viewer (`configs.pictures`) with every photo, A–Z.
 - Content stacks into one column (`.project-grid`, `.about-three-col`, case-study `.cs-split` rows, Media Player playlist under the visualiser). Case-study slides scroll inside a pinned title/nav, and swiping left/right changes slide.
 - `.phone-only` / `.desktop-only` show or hide markup per mode (e.g. the welcome dialog says "Double-click…" on desktop and "Tap Start…" on phones).
 

@@ -903,6 +903,12 @@ a { color: var(--xp-highlight); }
   flex-shrink: 0;
 }
 
+/* Paint and My Pictures: Prev/Next under the caption */
+.gallery-footer {
+  padding: 6px 10px;
+  background: var(--xp-window-bg);
+}
+
 .case-study-footer .btn {
   height: 24px;
   line-height: var(--lh-none);
@@ -1313,6 +1319,10 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
   .spa-btn-minimize,
   .spa-btn-maximize { display: none; }
 
+  /* Close button: same 20px look, but a 44px tap area (invisible) */
+  .title-bar-btn { position: relative; }
+  .title-bar-btn::after { content: ''; position: absolute; inset: -12px; }
+
   /* Dialogs fit the screen */
   .win95-dialog { min-width: 0; width: calc(100% - 32px); }
 
@@ -1336,9 +1346,4 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
     border-radius: 8px 8px 0 0;
   }
 
-  /* Paint and My Pictures: Prev/Next under the caption */
-  .gallery-footer {
-    padding: 6px 10px;
-    background: var(--xp-window-bg);
-  }
 }

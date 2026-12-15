@@ -75,7 +75,6 @@
       'photo-bocas-del-toro': { title: '🖼️ Bocas del Toro', icon: '🖼', label: 'Bocas del Toro', size: 'xl', photo: true, src: 'references/web/photos/bocas-del-toro.jpg', caption: 'They see me floating, they hating...' },
       'photo-morocco':        { title: '🖼️ Morocco',        icon: '🖼', label: 'Morocco',        size: 'xl', photo: true, src: 'references/web/photos/morocco.jpg',           caption: 'Enjoying the view from a Moroccan fortress.' },
       'photo-cusco':          { title: '🖼️ Machu Picchu',   icon: '🖼', label: 'Machu Picchu',   size: 'xl', photo: true, src: 'references/web/photos/machu-picchu.jpg',     caption: 'Couldn\'t leave Peru without visiting this magical place.' },
-      'photo-santa-marta':    { title: '🖼️ Valencia',       icon: '🖼', label: 'Valencia',       size: 'xl', photo: true, src: 'references/web/photos/valencia.jpg',          caption: 'One of the reasons why I love this city.' },
       'photo-costa-rica':     { title: '🖼️ Costa Rica',     icon: '🖼', label: 'Costa Rica',     size: 'xl', photo: true, src: 'references/web/photos/costa-rica.jpg',      caption: 'Biking through the coastline in Puerto Viejo.' },
       'photo-jungle-trek':    { title: '🖼️ Santa Marta',    icon: '🖼', label: 'Santa Marta',    size: 'xl', photo: true, src: 'references/web/photos/jungle-trek.jpg',     caption: 'Had a fever, but still, the best trek of my life.' },
       'photo-jiu-jitsu':      { title: '🖼️ Jiu Jitsu',      icon: '🖼', label: 'Jiu Jitsu',      size: 'xl', photo: true, src: 'references/web/photos/jiu-jitsu.jpg',       caption: 'Me and my longtime jiujitsu friends after receiving my purple belt.' },
@@ -151,14 +150,20 @@
       return '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="' + WMP_ICONS[name] + '"/></svg>';
     }
 
-    /* Mark active title bar, dim all others */
-    function refreshTitleBars() {
+    /* Id of the topmost visible window, or null */
+    function topWindowId() {
       var topZ = 0, topId = null;
       Object.keys(windows).forEach(function (id) {
         if (windows[id].minimized) return;
         var z = parseInt(windows[id].el.style.zIndex, 10) || 0;
         if (z > topZ) { topZ = z; topId = id; }
       });
+      return topId;
+    }
+
+    /* Mark active title bar, dim all others */
+    function refreshTitleBars() {
+      var topId = topWindowId();
       Object.keys(windows).forEach(function (id) {
         var tb = windows[id].el.querySelector('.spa-title-bar');
         if (tb) tb.classList.toggle('inactive', id !== topId);
@@ -176,12 +181,7 @@
 
     /* Highlight the taskbar button of the topmost visible window */
     function updateTaskbarActive() {
-      var topZ = 0, topId = null;
-      Object.keys(windows).forEach(function (id) {
-        if (windows[id].minimized) return;
-        var z = parseInt(windows[id].el.style.zIndex, 10) || 0;
-        if (z > topZ) { topZ = z; topId = id; }
-      });
+      var topId = topWindowId();
       Object.keys(windows).forEach(function (id) {
         var btn = document.getElementById('tbtn-' + id);
         if (btn) btn.classList.toggle('active', id === topId && !windows[id].minimized);
@@ -223,26 +223,26 @@
         bodyHTML = '<div class="photo-viewer-full img-wrap"><img loading="lazy" src="' + cfg.src + '" alt="' + cfg.label + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
                    '<div class="photo-caption">' + cfg.caption + '</div>';
       } else if (cfg.drawing || cfg.pictures) {
-        // Image viewer: Paint (drawings) and My Pictures (photos, phone only).
-        // On phones it gets Prev/Next arrows; on desktop Paint shows one random drawing.
+        // Image viewer: Paint (drawings) and My Pictures (photos, phone only),
+        // both with Prev/Next. Paint starts on a random drawing.
         var gallery      = cfg.drawing ? cfg.images : photoList();
         var galleryStart = cfg.drawing ? Math.floor(Math.random() * gallery.length) : 0;
         var drawing      = gallery[galleryStart];
         bodyHTML = '<div class="photo-viewer-full img-wrap"><img src="' + drawing.src + '" alt="' + drawing.name + '" onload="this.parentNode.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'loaded\')"><div class="xp-loader"><div class="xp-loader-bar"></div></div></div>' +
                    '<div class="photo-caption">' + drawing.caption + '</div>' +
-                   (isPhone() ?
+                   (cfg.drawing || isPhone() ?
                      '<div class="case-study-footer gallery-footer">' +
-                       '<button class="btn cs-prev-btn">&#9664; Prev</button>' +
+                       '<button class="btn cs-prev-btn">Prev</button>' +
                        '<div class="cs-nav-center"><div class="cs-dots"></div><span class="cs-counter"></span></div>' +
-                       '<button class="btn cs-next-btn">Next &#9654;</button>' +
+                       '<button class="btn cs-next-btn">Next</button>' +
                      '</div>' : '');
       } else if (cfg.caseStudy) {
         bodyHTML =
           '<div class="cs-slide-panel"></div>' +
           '<div class="case-study-footer">' +
-            '<button class="btn cs-prev-btn" disabled>&#9664; Prev</button>' +
+            '<button class="btn cs-prev-btn" disabled>Prev</button>' +
             '<div class="cs-nav-center"><div class="cs-dots"></div><span class="cs-counter">1 / 5</span></div>' +
-            '<button class="btn cs-next-btn">Next &#9654;</button>' +
+            '<button class="btn cs-next-btn">Next</button>' +
           '</div>';
       } else if (cfg.notepad) {
         bodyHTML = '<textarea class="notepad-area" spellcheck="false">' + cfg.content + '</textarea>';
@@ -363,7 +363,7 @@
       setupWindowEvents(id);
       initWindowContent(id, win);
       if (cfg.caseStudy) addSwipe(win, '.cs-slide-panel');
-      if (win.querySelector('.gallery-footer')) initGallery(win, gallery, galleryStart, cfg);
+      if (win.querySelector('.gallery-footer')) initGallery(id, win, gallery, galleryStart, cfg);
       focusWindow(id);
 
       win.querySelectorAll('.img-wrap img').forEach(function (img) {
@@ -403,6 +403,19 @@
       }
     });
 
+    /* Switching mode while windows are open (a tablet rotating across 820px):
+       keep only the front window. On desktop, centre it. On phones, give it a
+       history entry so back and X work. */
+    phoneQuery.addEventListener('change', function () {
+      var top = topWindowId();
+      Object.keys(windows).forEach(function (k) { if (k !== top) closeWindow(k); });
+      if (!top) return;
+      if (!isPhone()) { centerWindow(windows[top].el, 0); return; }
+      // Reuse a leftover phone entry (so back still lands on home), else add one
+      if (history.state) history.replaceState({ win: top, depth: 1 }, '');
+      else               history.pushState({ win: top, depth: 1 }, '');
+    });
+
     /* Close from the window's X: on phone go back through history, so the X and
        the back gesture always do the same thing */
     function requestClose(id) {
@@ -430,6 +443,51 @@
       });
     }
 
+    /* Case-study slideshow: dots, Prev/Next and arrow keys.
+       Arrow keys only move the topmost window, and the key listener is removed when the window closes. */
+    function initSlideshow(id, win, slides) {
+      var slidePanel = win.querySelector('.cs-slide-panel');
+      var dotsEl     = win.querySelector('.cs-dots');
+      var counterEl  = win.querySelector('.cs-counter');
+      var prevBtn    = win.querySelector('.cs-prev-btn');
+      var nextBtn    = win.querySelector('.cs-next-btn');
+      var current    = 0;
+
+      function renderSlide(i) {
+        current = i;
+        slidePanel.innerHTML = slides[i];
+        slidePanel.scrollTop = 0;
+        wrapImagesWithLoader(slidePanel);
+        counterEl.textContent = (i + 1) + ' / ' + slides.length;
+        prevBtn.disabled = (i === 0);
+        nextBtn.disabled = (i === slides.length - 1);
+        dotsEl.querySelectorAll('.cs-dot').forEach(function (dot, idx) {
+          dot.classList.toggle('active', idx === i);
+        });
+      }
+
+      slides.forEach(function (_, i) {
+        var dot = document.createElement('button');
+        dot.className = 'cs-dot';
+        dot.title = 'Slide ' + (i + 1);
+        dot.addEventListener('click', function () { renderSlide(i); });
+        dotsEl.appendChild(dot);
+      });
+
+      prevBtn.addEventListener('click', function () { if (current > 0) renderSlide(current - 1); });
+      nextBtn.addEventListener('click', function () { if (current < slides.length - 1) renderSlide(current + 1); });
+
+      function onKey(e) {
+        if (topWindowId() !== id) return;
+        if (e.key === 'ArrowLeft'  && current > 0)                 renderSlide(current - 1);
+        if (e.key === 'ArrowRight' && current < slides.length - 1) renderSlide(current + 1);
+      }
+      document.addEventListener('keydown', onKey);
+      windows[id].onClose = function () { document.removeEventListener('keydown', onKey); };
+
+      renderSlide(0);
+    }
+
     /* Photos as gallery items, A–Z (My Pictures) */
     function photoList() {
       return Object.keys(configs)
@@ -439,7 +497,7 @@
     }
 
     /* Prev/Next, dots and swipe for Paint and My Pictures (phone) */
-    function initGallery(win, items, start, cfg) {
+    function initGallery(id, win, items, start, cfg) {
       var img       = win.querySelector('.photo-viewer-full img');
       var caption   = win.querySelector('.photo-caption');
       var title     = win.querySelector('.title-bar-text');
@@ -475,6 +533,16 @@
       prevBtn.addEventListener('click', function () { if (current > 0) show(current - 1); });
       nextBtn.addEventListener('click', function () { if (current < items.length - 1) show(current + 1); });
       addSwipe(win, '.photo-viewer-full');
+
+      // Arrow keys, like the case studies: only the front window, removed on close
+      function onKey(e) {
+        if (topWindowId() !== id) return;
+        if (e.key === 'ArrowLeft'  && current > 0)                show(current - 1);
+        if (e.key === 'ArrowRight' && current < items.length - 1) show(current + 1);
+      }
+      document.addEventListener('keydown', onKey);
+      windows[id].onClose = function () { document.removeEventListener('keydown', onKey); };
+
       show(start);
     }
 
@@ -635,128 +703,12 @@
         }
       }
 
-      if (id === 'case-study-onboarding') {
-        var slidePanel = win.querySelector('.cs-slide-panel');
-        var dotsEl     = win.querySelector('.cs-dots');
-        var counterEl  = win.querySelector('.cs-counter');
-        var prevBtn    = win.querySelector('.cs-prev-btn');
-        var nextBtn    = win.querySelector('.cs-next-btn');
-        var current    = 0;
-
-        function renderSlide(i) {
-          current = i;
-          slidePanel.innerHTML = onboardingSlides[i];
-          slidePanel.scrollTop = 0;
-          wrapImagesWithLoader(slidePanel);
-          counterEl.textContent = (i + 1) + ' / ' + onboardingSlides.length;
-          prevBtn.disabled = (i === 0);
-          nextBtn.disabled = (i === onboardingSlides.length - 1);
-          dotsEl.querySelectorAll('.cs-dot').forEach(function (dot, idx) {
-            dot.classList.toggle('active', idx === i);
-          });
-        }
-
-        onboardingSlides.forEach(function (_, i) {
-          var dot = document.createElement('button');
-          dot.className = 'cs-dot';
-          dot.title = 'Slide ' + (i + 1);
-          dot.addEventListener('click', function () { renderSlide(i); });
-          dotsEl.appendChild(dot);
-        });
-
-        prevBtn.addEventListener('click', function () { if (current > 0) renderSlide(current - 1); });
-        nextBtn.addEventListener('click', function () { if (current < onboardingSlides.length - 1) renderSlide(current + 1); });
-
-        document.addEventListener('keydown', function (e) {
-          if (!windows['case-study-onboarding'] || windows['case-study-onboarding'].minimized) return;
-          if (e.key === 'ArrowLeft'  && current > 0)                        renderSlide(current - 1);
-          if (e.key === 'ArrowRight' && current < onboardingSlides.length - 1) renderSlide(current + 1);
-        });
-
-        renderSlide(0);
-      }
-
-      if (id === 'case-study-user-interviews') {
-        var slidePanel = win.querySelector('.cs-slide-panel');
-        var dotsEl     = win.querySelector('.cs-dots');
-        var counterEl  = win.querySelector('.cs-counter');
-        var prevBtn    = win.querySelector('.cs-prev-btn');
-        var nextBtn    = win.querySelector('.cs-next-btn');
-        var current    = 0;
-
-        function renderSlide(i) {
-          current = i;
-          slidePanel.innerHTML = csSlides[i];
-          slidePanel.scrollTop = 0;
-          wrapImagesWithLoader(slidePanel);
-          counterEl.textContent = (i + 1) + ' / ' + csSlides.length;
-          prevBtn.disabled = (i === 0);
-          nextBtn.disabled = (i === csSlides.length - 1);
-          dotsEl.querySelectorAll('.cs-dot').forEach(function (dot, idx) {
-            dot.classList.toggle('active', idx === i);
-          });
-        }
-
-        csSlides.forEach(function (_, i) {
-          var dot = document.createElement('button');
-          dot.className = 'cs-dot';
-          dot.title = 'Slide ' + (i + 1);
-          dot.addEventListener('click', function () { renderSlide(i); });
-          dotsEl.appendChild(dot);
-        });
-
-        prevBtn.addEventListener('click', function () { if (current > 0) renderSlide(current - 1); });
-        nextBtn.addEventListener('click', function () { if (current < csSlides.length - 1) renderSlide(current + 1); });
-
-        document.addEventListener('keydown', function (e) {
-          if (!windows['case-study-user-interviews'] || windows['case-study-user-interviews'].minimized) return;
-          if (e.key === 'ArrowLeft'  && current > 0)                   renderSlide(current - 1);
-          if (e.key === 'ArrowRight' && current < csSlides.length - 1) renderSlide(current + 1);
-        });
-
-        renderSlide(0);
-      }
-
-      if (id === 'case-study-analytics') {
-        var slidePanel = win.querySelector('.cs-slide-panel');
-        var dotsEl     = win.querySelector('.cs-dots');
-        var counterEl  = win.querySelector('.cs-counter');
-        var prevBtn    = win.querySelector('.cs-prev-btn');
-        var nextBtn    = win.querySelector('.cs-next-btn');
-        var current    = 0;
-
-        function renderSlide(i) {
-          current = i;
-          slidePanel.innerHTML = analyticsSlides[i];
-          slidePanel.scrollTop = 0;
-          wrapImagesWithLoader(slidePanel);
-          counterEl.textContent = (i + 1) + ' / ' + analyticsSlides.length;
-          prevBtn.disabled = (i === 0);
-          nextBtn.disabled = (i === analyticsSlides.length - 1);
-          dotsEl.querySelectorAll('.cs-dot').forEach(function (dot, idx) {
-            dot.classList.toggle('active', idx === i);
-          });
-        }
-
-        analyticsSlides.forEach(function (_, i) {
-          var dot = document.createElement('button');
-          dot.className = 'cs-dot';
-          dot.title = 'Slide ' + (i + 1);
-          dot.addEventListener('click', function () { renderSlide(i); });
-          dotsEl.appendChild(dot);
-        });
-
-        prevBtn.addEventListener('click', function () { if (current > 0) renderSlide(current - 1); });
-        nextBtn.addEventListener('click', function () { if (current < analyticsSlides.length - 1) renderSlide(current + 1); });
-
-        document.addEventListener('keydown', function (e) {
-          if (!windows['case-study-analytics'] || windows['case-study-analytics'].minimized) return;
-          if (e.key === 'ArrowLeft'  && current > 0)                        renderSlide(current - 1);
-          if (e.key === 'ArrowRight' && current < analyticsSlides.length - 1) renderSlide(current + 1);
-        });
-
-        renderSlide(0);
-      }
+      var slideDeck = {
+        'case-study-onboarding':      onboardingSlides,
+        'case-study-user-interviews': csSlides,
+        'case-study-analytics':       analyticsSlides
+      }[id];
+      if (slideDeck) initSlideshow(id, win, slideDeck);
 
       if (id === 'decor-wmp') {
         var canvas      = win.querySelector('.wmp-canvas');
@@ -1147,7 +1099,11 @@
 
     function openFromIcon(id) {
       if (id === 'decor-recycle') {
-        showMessageBox('Recycle Bin', 'There is no trash in this portfolio.');
+        showMessageBox('Recycle Bin', 'I think you got it wrong.', 'There is no trash in this portfolio.');
+      } else if (id === 'decor-aoe') {
+        showMessageBox('Age of Empires II', 'Have you finished your homework?', 'You can conquer the world after dinner.', 'references/web/icons/age-of-empires.png');
+      } else if (id === 'decor-msn') {
+        showMessageBox('MSN Messenger', 'Finish your homework first.', 'Your friends will still be online later.', 'references/web/icons/msn.png');
       } else if (id) {
         openWindow(id);
       }
@@ -1215,9 +1171,16 @@
     var msgBoxTitle = document.getElementById('msg-box-title');
     var msgBoxText  = document.getElementById('msg-box-text');
 
-    function showMessageBox(title, message) {
-      msgBoxTitle.textContent = title;
-      msgBoxText.textContent  = message;
+    var msgBoxIcon    = document.getElementById('msg-box-icon');
+    var msgBoxHeading = document.getElementById('msg-box-heading');
+
+    /* Message box: a bold line, a normal line, and an icon (🗑️ unless iconSrc is given) */
+    function showMessageBox(title, heading, message, iconSrc) {
+      msgBoxTitle.textContent   = title;
+      msgBoxHeading.textContent = heading;
+      msgBoxText.textContent    = message;
+      if (iconSrc) msgBoxIcon.innerHTML = '<img src="' + iconSrc + '" alt="" width="36" height="36">';
+      else         msgBoxIcon.textContent = '🗑️';
       msgBox.classList.remove('hidden');
     }
 
@@ -1236,12 +1199,7 @@
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
       if (!document.getElementById('welcome-dialog').classList.contains('hidden')) return;
       if (!document.getElementById('msg-box').classList.contains('hidden')) return;
-      var topZ = 0, topId = null;
-      Object.keys(windows).forEach(function (id) {
-        if (windows[id].minimized) return;
-        var z = parseInt(windows[id].el.style.zIndex, 10) || 0;
-        if (z > topZ) { topZ = z; topId = id; }
-      });
+      var topId = topWindowId();
       if (topId) closeWindow(topId);
     });
 
@@ -1500,6 +1458,14 @@
       '</div>'
     ];
 
+    /* Phone reload: history still names the window that was open, so reopen it
+       (otherwise the first back press would land on the same empty screen).
+       Runs last, once the slide decks above exist. */
+    if (isPhone() && history.state && configs[history.state.win]) {
+      restoringFromHistory = true;
+      openWindow(history.state.win);
+      restoringFromHistory = false;
+    }
 
   });
 })();
