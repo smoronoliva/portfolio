@@ -45,7 +45,14 @@ Windows have fixed sizes: no resizing and no maximize. The maximize button is st
 - Large `l` — 720 wide, height fits content up to 600, then the body scrolls: About Me, Projects, Experience
 - Extra large `xl` — 800 × 600: photos, case studies
 - Only exception: the Calculator (`width: 224`, height fits content).
-On short screens `.spa-window`'s `max-height: calc(100vh - 60px)` wins and the body scrolls. Case-study slides must fit an `xl` window squeezed to 590px tall (a 1366×650 screen) without scrolling.
+On short screens `.spa-window`'s `max-height: calc(100vh - 60px)` wins and the body scrolls. Case-study slides should fit an `xl` window squeezed to 590px tall (a 1366×650 screen) without scrolling; text-heavy slides with an image may scroll.
+
+Case-study images (`references/web/cases/pic-N-case-M.jpg`, exported 1600 wide on the `#9FBDD8` blue, content ~70–75% of the frame) use two layouts, from the Torre case studies:
+- Squarer (1600 × 1260): side by side with the text, in a `.cs-split` row (stacks on phones). The image box is `align-self:flex-start` so a tall text column never crops it.
+- Horizontal (1600 × 850): full width below the text.
+- Each image can have a 2x file (`pic-N-case-M@2x.jpg`, 3200 wide) named in `data-full`; the lightbox loads it. Without one, the lightbox caps the image at its natural width ÷ devicePixelRatio so it never looks blurry.
+- Clicking any case-study image opens it big in `#lightbox`: an XP window over the page on desktop, full screen on phones (with its own history entry, so back closes only the image). Escape or a click outside also closes it; arrow keys don't change slides while it's open.
+- `.cs-slide-panel` uses `margin-right:-8px; padding-right:8px`, so its scrollbar sits at the window edge with an 8px gap to the text, matching the left side.
 
 ### CSS layers (z-index)
 | Layer | z-index |

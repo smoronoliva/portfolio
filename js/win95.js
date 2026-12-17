@@ -353,7 +353,7 @@
       } else {
         win.innerHTML = titleBarHTML + menuBarHTML +
           '<div class="window-body">' + bodyHTML + '</div>' +
-          '<div class="status-bar"><span class="status-bar-field">Last updated 27/03/2026</span></div>';
+          '<div class="status-bar"><span class="status-bar-field">Last updated 17/12/2026</span></div>';
       }
 
       // Cascade only relative to windows currently on screen, so a window
@@ -388,12 +388,53 @@
       win.style.top  = Math.max(0, Math.min(top,  deskH - win.offsetHeight)) + 'px';
     }
 
+    /* Lightbox: click a case-study image to see it big. Desktop: an XP window
+       over the page. Phone: full screen, with a history entry so back closes it. */
+    var lightbox      = document.getElementById('lightbox');
+    var lightboxImg   = document.getElementById('lightbox-img');
+    var lightboxTitle = document.getElementById('lightbox-title');
+    function lightboxOpen() { return !lightbox.classList.contains('hidden'); }
+
+    function openLightbox(img) {
+      var panel = img.closest('.cs-slide-panel');
+      var title = panel && panel.querySelector('.slide-title');
+      // A 2x file (data-full) if the image has one. Never show it bigger than its
+      // pixels allow on this screen, so images without a 2x file stay sharp.
+      lightboxImg.style.removeProperty('--lb-cap');
+      lightboxImg.onload = function () {
+        var cap = lightboxImg.naturalWidth / (window.devicePixelRatio || 1);
+        lightboxImg.style.setProperty('--lb-cap', Math.round(cap) + 'px');
+      };
+      lightboxImg.src = img.getAttribute('data-full') || img.getAttribute('src');
+      lightboxImg.alt = img.alt || '';
+      lightboxTitle.textContent = title ? title.textContent : 'Image';
+      lightbox.classList.remove('hidden');
+      if (isPhone() && history.state) {
+        history.pushState({ win: history.state.win, depth: history.state.depth, lightbox: true }, '');
+      }
+    }
+    function hideLightbox() { lightbox.classList.add('hidden'); lightboxImg.removeAttribute('src'); }
+    function closeLightbox() {
+      if (history.state && history.state.lightbox) history.back();   // popstate hides it
+      else hideLightbox();
+    }
+
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.cs-slide-panel img');
+      if (img) openLightbox(img);
+    });
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();   // click outside the window
+    });
+
     /* Phone back gesture. Each history entry's state is { win, depth }: the window
        on screen for that entry (no state = home screen), so back/forward just
        show that entry's window. */
     var pendingOpen = null;            // window to open once a history rewind lands
     var restoringFromHistory = false;  // openWindow called by popstate: don't add history
     window.addEventListener('popstate', function (e) {
+      if (lightboxOpen()) hideLightbox();
       var target = e.state && e.state.win;
       if (pendingOpen) {
         // Rewound for a new window: this entry now shows it instead
@@ -484,7 +525,7 @@
       nextBtn.addEventListener('click', function () { if (current < slides.length - 1) renderSlide(current + 1); });
 
       function onKey(e) {
-        if (topWindowId() !== id) return;
+        if (topWindowId() !== id || lightboxOpen()) return;
         if (e.key === 'ArrowLeft'  && current > 0)                 renderSlide(current - 1);
         if (e.key === 'ArrowRight' && current < slides.length - 1) renderSlide(current + 1);
       }
@@ -542,7 +583,7 @@
 
       // Arrow keys, like the case studies: only the front window, removed on close
       function onKey(e) {
-        if (topWindowId() !== id) return;
+        if (topWindowId() !== id || lightboxOpen()) return;
         if (e.key === 'ArrowLeft'  && current > 0)                show(current - 1);
         if (e.key === 'ArrowRight' && current < items.length - 1) show(current + 1);
       }
@@ -1173,6 +1214,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (lightboxOpen()) { closeLightbox(); return; }
       if (!startMenu.hidden) { setStartMenu(false); startBtn.focus(); return; }
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
@@ -1444,7 +1486,8 @@
     var designSystemSlides = [
       // Slide 1 — Executive summary
       '<h2 class="slide-title">Executive summary</h2>' +
-      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
       '<div class="panel-sunken">' +
       '<h3>Overview</h3>' +
       '<p>PMs and engineers at Digistore24 were already prototyping with AI, and the results came out off-brand: inconsistent components, wrong UX patterns, and screens that were hard to hand over. With the frontend moving to React, we had the perfect moment to fix it: a design system built directly in code that AI could actually read.</p>' +
@@ -1458,7 +1501,12 @@
       '<li><strong>Role:</strong> Senior Product Designer</li>' +
       '<li><strong>Stakeholders:</strong> Design team, Engineering Manager, CTO</li>' +
       '<li><strong>Tools:</strong> Claude Code, GitHub, Storybook, Figma</li>' +
+      '<li><strong>Live:</strong> <a href="https://digistore24-team.com/r/storybook/index.html?path=/story/introduction--introduction" target="_blank" rel="noopener" title="Opens in a new tab">Storybook<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></li>' +
       '</ul>' +
+      '</div>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0;align-self:flex-start;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img src="references/web/cases/pic-1-case-3.jpg" data-full="references/web/cases/pic-1-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>' +
       '</div>',
 
@@ -1472,6 +1520,9 @@
       '<li><strong>Even our own docs disagreed.</strong> Eight components had no docs page, colors were hardcoded instead of tokens, and foundations differed between Confluence, Figma and code.</li>' +
       '</ul>' +
       '<p style="margin:0">On top of that, the design team had just gone from several people to two. We couldn\'t review every screen ourselves, so the system had to do part of the job for us.</p>' +
+      '</div>' +
+      '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img loading="lazy" src="references/web/cases/pic-2-case-3.jpg" data-full="references/web/cases/pic-2-case-3@2x.jpg" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 3 — Solution overview
@@ -1492,6 +1543,9 @@
       '<li><strong>Agentic experience.</strong> Making the platform usable for customers who run Digistore24 through their own AI agents.</li>' +
       '</ol>' +
       '<p style="margin:0">After each milestone, AI builds the same two or three test screens, to determine the effectiveness of our documentation.</p>' +
+      '</div>' +
+      '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img loading="lazy" src="references/web/cases/pic-3-case-3.jpg" data-full="references/web/cases/pic-3-case-3@2x.jpg" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 4 — Key steps & challenges
@@ -1508,7 +1562,8 @@
 
       // Slide 5 — Impact & learnings
       '<h2 class="slide-title">Impact &amp; learnings</h2>' +
-      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
       '<div class="panel-sunken">' +
       '<h3>Impact so far</h3>' +
       '<ul style="margin:0 0 0 18px;padding:0">' +
@@ -1524,9 +1579,14 @@
       '<li><strong>Scope to your team size.</strong> With two designers, saying no to some nice-to-haves in the project was what made the first two milestones possible.</li>' +
       '</ul>' +
       '</div>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:8px">' +
+      '<div style="overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img src="references/web/cases/pic-5-case-3.jpg" data-full="references/web/cases/pic-5-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
+      '</div>' +
       '<div class="panel-sunken">' +
-      '<h3>What\'s next</h3>' +
-      '<p style="margin:0">A "friendly" design reviewer agent: a second pair of eyes on every pull request. It suggests one or two fixes at most, can admit "we might be wrong", and never blocks a merge. Today most pull requests get no design feedback at all. The goal is to make it normal.</p>' +
+      '<p style="margin:0"><strong>See the design system live:</strong> <a href="https://digistore24-team.com/r/storybook/index.html?path=/story/introduction--introduction" target="_blank" rel="noopener" title="Opens in a new tab">Storybook<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>' +
+      '</div>' +
       '</div>' +
       '</div>'
     ];
