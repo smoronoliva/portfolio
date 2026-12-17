@@ -1392,7 +1392,8 @@
     var vendorSetupSlides = [
       // Slide 1 — Executive summary
       '<h2 class="slide-title">Executive summary</h2>' +
-      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
       '<div class="panel-sunken">' +
       '<h3>Overview</h3>' +
       '<p>Digistore24 vendors were getting lost before they ever made a sale. Over 90% of new sign-ups never saved a single product, and less than half of submitted products got approved.</p>' +
@@ -1406,7 +1407,12 @@
       '<li><strong>Role:</strong> Senior Product Designer</li>' +
       '<li><strong>Stakeholders:</strong> Product Manager, Engineering, Product Analytics, Legal &amp; Compliance, Account Management</li>' +
       '<li><strong>Tools:</strong> Figma, FigJam, Lovable, Claude Code</li>' +
+      '<li><strong>Live:</strong> <a href="https://lovable.dev/preview/xucdgxtTbEeQ8q7GRBJoc43RC9j9CmuR" target="_blank" rel="noopener" title="Opens in a new tab">Lovable prototype<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></li>' +
       '</ul>' +
+      '</div>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0;align-self:flex-start;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img width="1600" height="1260" src="references/web/cases/pic-1-case-4.jpg" data-full="references/web/cases/pic-1-case-4@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>' +
       '</div>',
 
@@ -1441,6 +1447,9 @@
       '<li><strong>An escape hatch (for now):</strong> experienced vendors can switch to the legacy flow at any time.</li>' +
       '</ul>' +
       '<p style="margin:0">The AI is framed as guided help, not magic. It drafts the product and checks it against the rules, but the vendor reviews and decides on every field.</p>' +
+      '</div>' +
+      '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img width="1600" height="850" src="references/web/cases/pic-3-case-4.jpg" data-full="references/web/cases/pic-3-case-4@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 4 — Key steps & challenges
@@ -1455,11 +1464,15 @@
       '<li style="margin-bottom:4px"><strong>Shipping in versions.</strong> The project was huge, and there was pressure to release quickly, so we split it into versions. That meant realigning specs and features again and again to fit each smaller release.</li>' +
       '<li><strong>Prototyping in code.</strong> I built the whole flow in Lovable. This allowed quick feedback from stakeholders, and it gave engineers a starting point to migrate into the codebase, which got the feature built much faster than a Figma handoff would have.</li>' +
       '</ul>' +
+      '</div>' +
+      '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img width="1600" height="850" src="references/web/cases/pic-4-case-4.jpg" data-full="references/web/cases/pic-4-case-4@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>',
 
       // Slide 5 — Impact & learnings
       '<h2 class="slide-title">Impact &amp; learnings</h2>' +
-      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="cs-split" style="display:flex;gap:8px;align-items:stretch">' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">' +
       '<div class="panel-sunken">' +
       '<h3>Expected impact</h3>' +
       '<ul style="margin:0 0 0 18px;padding:0">' +
@@ -1476,9 +1489,14 @@
       '<li><strong>Ship in slices.</strong> Splitting a big project into versions meant constant realigning, but it will get the feature to vendors much sooner.</li>' +
       '</ul>' +
       '</div>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:8px">' +
+      '<div style="overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
+      '<img width="1600" height="1260" src="references/web/cases/pic-5-case-4.jpg" data-full="references/web/cases/pic-5-case-4@2x.jpg" style="width:100%;display:block" loading="lazy">' +
+      '</div>' +
       '<div class="panel-sunken">' +
-      '<h3>What\'s next</h3>' +
-      '<p style="margin:0">The A/B test results, then a proper redesign of Expert mode (advanced settings) for experienced vendors.</p>' +
+      '<p style="margin:0"><strong>Try the prototype live:</strong> <a href="https://lovable.dev/preview/xucdgxtTbEeQ8q7GRBJoc43RC9j9CmuR" target="_blank" rel="noopener" title="Opens in a new tab">Lovable<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>' +
+      '</div>' +
       '</div>' +
       '</div>'
     ];
@@ -1506,7 +1524,7 @@
       '</div>' +
       '</div>' +
       '<div style="flex:1;min-width:0;align-self:flex-start;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-      '<img src="references/web/cases/pic-1-case-3.jpg" data-full="references/web/cases/pic-1-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
+      '<img width="1600" height="1260" src="references/web/cases/pic-1-case-3.jpg" data-full="references/web/cases/pic-1-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>' +
       '</div>',
 
@@ -1522,7 +1540,7 @@
       '<p style="margin:0">On top of that, the design team had just gone from several people to two. We couldn\'t review every screen ourselves, so the system had to do part of the job for us.</p>' +
       '</div>' +
       '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-      '<img loading="lazy" src="references/web/cases/pic-2-case-3.jpg" data-full="references/web/cases/pic-2-case-3@2x.jpg" style="width:100%;display:block">' +
+      '<img width="1600" height="850" loading="lazy" src="references/web/cases/pic-2-case-3.jpg" data-full="references/web/cases/pic-2-case-3@2x.jpg" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 3 — Solution overview
@@ -1545,7 +1563,7 @@
       '<p style="margin:0">After each milestone, AI builds the same two or three test screens, to determine the effectiveness of our documentation.</p>' +
       '</div>' +
       '<div style="margin-top:8px;overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-      '<img loading="lazy" src="references/web/cases/pic-3-case-3.jpg" data-full="references/web/cases/pic-3-case-3@2x.jpg" style="width:100%;display:block">' +
+      '<img width="1600" height="850" loading="lazy" src="references/web/cases/pic-3-case-3.jpg" data-full="references/web/cases/pic-3-case-3@2x.jpg" style="width:100%;display:block">' +
       '</div>',
 
       // Slide 4 — Key steps & challenges
@@ -1582,7 +1600,7 @@
       '</div>' +
       '<div style="flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:8px">' +
       '<div style="overflow:hidden;border-radius:2px;border:1px solid #7f9db9;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1)">' +
-      '<img src="references/web/cases/pic-5-case-3.jpg" data-full="references/web/cases/pic-5-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
+      '<img width="1600" height="1260" src="references/web/cases/pic-5-case-3.jpg" data-full="references/web/cases/pic-5-case-3@2x.jpg" style="width:100%;display:block" loading="lazy">' +
       '</div>' +
       '<div class="panel-sunken">' +
       '<p style="margin:0"><strong>See the design system live:</strong> <a href="https://digistore24-team.com/r/storybook/index.html?path=/story/introduction--introduction" target="_blank" rel="noopener" title="Opens in a new tab">Storybook<svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>' +

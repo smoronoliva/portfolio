@@ -51,6 +51,7 @@ Case-study images (`references/web/cases/pic-N-case-M.jpg`, exported 1600 wide o
 - Squarer (1600 × 1260): side by side with the text, in a `.cs-split` row (stacks on phones). The image box is `align-self:flex-start` so a tall text column never crops it.
 - Horizontal (1600 × 850): full width below the text.
 - Each image can have a 2x file (`pic-N-case-M@2x.jpg`, 3200 wide) named in `data-full`; the lightbox loads it. Without one, the lightbox caps the image at its natural width ÷ devicePixelRatio so it never looks blurry.
+- Every case-study `<img>` carries its real `width`/`height` attributes, so its frame keeps the image's shape while it loads, with the XP loader centred in it. Add them for new images.
 - Clicking any case-study image opens it big in `#lightbox`: an XP window over the page on desktop, full screen on phones (with its own history entry, so back closes only the image). Escape or a click outside also closes it; arrow keys don't change slides while it's open.
 - `.cs-slide-panel` uses `margin-right:-8px; padding-right:8px`, so its scrollbar sits at the window edge with an 8px gap to the text, matching the left side.
 

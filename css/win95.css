@@ -1284,6 +1284,15 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
   overflow: hidden;
 }
 
+/* Case-study images: the box takes the image's real shape before it loads
+   (width/height attributes + height:auto), with the loader in its middle */
+.cs-slide-panel img { height: auto; }
+.cs-slide-panel .xp-loader {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
 .img-wrap.loaded .xp-loader {
   display: none;
 }
