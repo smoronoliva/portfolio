@@ -129,9 +129,15 @@
         size: 'xl',
         caseStudy: true
       },
-      'case-study-analytics': {
-        title: '📊 A new analytics platform to increase engagement',
-        icon: '📊', label: 'Analytics Platform',
+      'case-study-design-system': {
+        title: '🧩 Coding a design system to empower building with AI',
+        icon: '🧩', label: 'Design System',
+        size: 'xl',
+        caseStudy: true
+      },
+      'case-study-vendor-setup': {
+        title: '🧭 Helping vendors reach a first sale through a new guided setup',
+        icon: '🧭', label: 'Vendor Setup',
         size: 'xl',
         caseStudy: true
       }
@@ -666,47 +672,20 @@
     /* ── Window content init ────────────────────────────── */
     function initWindowContent(id, win) {
       if (id === 'projects') {
-        var csBtn = win.querySelector('[data-case-study="user-interviews"]');
-        if (csBtn) {
-          csBtn.addEventListener('click', function (e) {
+        // Each "View Project" opens its case study: data-case-study="x" → window "case-study-x"
+        win.querySelectorAll('[data-case-study]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
             e.preventDefault();
-            openCaseStudy();
+            openWindow('case-study-' + btn.getAttribute('data-case-study'));
           });
-        }
-
-        var onboardingBtn = win.querySelector('[data-case-study="onboarding"]');
-        if (onboardingBtn) {
-          onboardingBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openWindow('case-study-onboarding');
-          });
-        }
-
-        var analyticsBtn = win.querySelector('[data-case-study="analytics"]');
-        if (analyticsBtn) {
-          analyticsBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openWindow('case-study-analytics');
-          });
-        }
-
-        var shareBtn = win.querySelector('#share-portfolio-btn');
-        if (shareBtn) {
-          shareBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            navigator.clipboard.writeText(window.location.href).then(function () {
-              var orig = shareBtn.textContent;
-              shareBtn.textContent = 'URL copied to clipboard';
-              setTimeout(function () { shareBtn.textContent = orig; }, 3000);
-            });
-          });
-        }
+        });
       }
 
       var slideDeck = {
         'case-study-onboarding':      onboardingSlides,
         'case-study-user-interviews': csSlides,
-        'case-study-analytics':       analyticsSlides
+        'case-study-vendor-setup':    vendorSetupSlides,
+        'case-study-design-system':   designSystemSlides
       }[id];
       if (slideDeck) initSlideshow(id, win, slideDeck);
 
@@ -1203,8 +1182,6 @@
       if (topId) closeWindow(topId);
     });
 
-    /* ── Case Study Slideshow ────────────────────────────── */
-    function openCaseStudy() { openWindow('case-study-user-interviews'); }
 
 
     var onboardingSlides = [
@@ -1370,91 +1347,187 @@
       '</div>'
     ];
 
-    var analyticsSlides = [
+    var vendorSetupSlides = [
       // Slide 1 — Executive summary
       '<h2 class="slide-title">Executive summary</h2>' +
       '<div style="display:flex;flex-direction:column;gap:8px">' +
-        '<div class="panel-sunken">' +
-          '<h3>Overview</h3>' +
-          '<p>Digistore24\'s analytics platform was perceived as complex and intimidating. Only ~30% of active users engaged with it weekly, and internal teams were spending significant time building dashboards manually on behalf of users.</p>' +
-          '<p>I led the end-to-end design to rebuild the analytics platform focused on one goal: make it feel safe, simple, and impossible to break. Our target is to increase weekly active usage from 30% to 35%, giving users a platform they can navigate and explore independently.</p>' +
-          '<p style="margin:0"><em>⚠️ This project is currently in the rollout phase. Pictures or videos are not available yet as the feature hasn\'t been publicly released.</em></p>' +
-        '</div>' +
-        '<div class="panel-sunken">' +
-          '<h3>Role, tools &amp; stakeholders</h3>' +
-          '<ul style="margin:0 0 0 18px;padding:0">' +
-            '<li><strong>Company:</strong> Digistore24</li>' +
-            '<li><strong>Role:</strong> Senior Product Designer</li>' +
-            '<li><strong>Stakeholders:</strong> Product trio, Customer Service, Account Management, Sales and Data teams</li>' +
-            '<li><strong>Tools:</strong> Lovable, Figma, PostHog</li>' +
-          '</ul>' +
-        '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>Overview</h3>' +
+      '<p>Digistore24 vendors were getting lost before they ever made a sale. Over 90% of new sign-ups never saved a single product, and less than half of submitted products got approved.</p>' +
+      '<p>I designed a new guided flow to tackle these issues. Vendors either let AI draft their product or they go through four simple steps. An AI compliance pre-check flags issues before they submit the product for approval.</p>' +
+      '<p style="margin:0"><em>⚠️ Our goal: 10% more vendors get a product approved on their first try within 14 days. The A/B test started in December, and results are coming soon.</em></p>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>Role, tools &amp; stakeholders</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li><strong>Company:</strong> Digistore24</li>' +
+      '<li><strong>Role:</strong> Senior Product Designer</li>' +
+      '<li><strong>Stakeholders:</strong> Product Manager, Engineering, Product Analytics, Legal &amp; Compliance, Account Management</li>' +
+      '<li><strong>Tools:</strong> Figma, FigJam, Lovable, Claude Code</li>' +
+      '</ul>' +
+      '</div>' +
       '</div>',
 
-      // Slide 2 — Context & Problem
+      // Slide 2 — Context & problem
       '<h2 class="slide-title">Context &amp; problem</h2>' +
       '<div class="panel-sunken">' +
-        '<p><strong>Digistore24\'s analytics platform had a fundamental trust problem.</strong> Users were afraid to use it, afraid of breaking something, afraid they wouldn\'t find the KPIs they needed, and afraid that customizing it was risky rather than empowering.</p>' +
-        '<p><strong>This created two compounding problems:</strong></p>' +
-        '<ol style="margin:0 0 8px 18px">' +
-          '<li style="margin-bottom:4px"><strong>User pain:</strong> The platform was hard to navigate and overwhelming. Key metrics were difficult to discover, and users lacked the confidence to explore or customize their views.</li>' +
-          '<li><strong>Internal pain:</strong> User Success and Technical Consultants were regularly building dashboards for users and spending significant time on manual configuration and explanations. Not scalable.</li>' +
-        '</ol>' +
-        '<p style="margin:0">User research confirmed the root cause. Across interviews with vendors and affiliates, the consistent theme was the same: users wanted accurate information they could access quickly, not a powerful but overwhelming canvas. Several users were working around the platform entirely, manually exporting data into spreadsheets for their weekly analysis.</p>' +
+      '<p><strong>Creating a product on our platform was very complex.</strong> So was getting it approved for selling. Our funnel numbers speak for themselves:</p>' +
+      '<ul style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>92.6%</strong> of new vendors never saved a product.</li>' +
+      '<li style="margin-bottom:4px"><strong>44.9%</strong> of submitted products got approved.</li>' +
+      '<li><strong>About 8 days</strong> on average from sign-up to first sale, for the few who got there.</li>' +
+      '</ul>' +
+      '<p>There were three problems stacking on top of each other:</p>' +
+      '<ul style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Too many product types.</strong> The platform had collected 26 over the years. Many existed for tax or legal reasons, like Swiss tax-free seminars or reduced-VAT shipping, so they couldn\'t simply be deleted.</li>' +
+      '<li style="margin-bottom:4px"><strong>Approval was a mystery.</strong> Vendors couldn\'t tell what product information was required to get approved for selling, so many went through several rounds of submitting and getting rejected.</li>' +
+      '<li><strong>One flow for everyone.</strong> Most vendors only need the basics, but the legacy flow was complex, offered too many settings and treated them all like experts.</li>' +
+      '</ul>' +
+      '<p style="margin:0">Vendors described the experience as confusing and outdated, and most left the platform before their first sale.</p>' +
       '</div>',
 
-      // Slide 3 — Solution Overview
+      // Slide 3 — Solution overview
       '<h2 class="slide-title">Solution overview</h2>' +
       '<div class="panel-sunken">' +
-        '<p><strong>Before redesigning anything, we needed to understand what users actually needed.</strong> Semi-structured interviews combined with a usability test of a working prototype, built in Lovable, were conducted with vendors and affiliates across the US market, supplemented by past research from the German market.</p>' +
-        '<p><strong>The research gave us a clear direction: prioritize confidence, clarity, and sensible defaults over feature depth. Users didn\'t need more features. They needed to trust the ones already there.</strong></p>' +
-        '<p>We rebuilt Analytics from the ground up organized around five core capabilities:</p>' +
-        '<ol style="margin:0 0 0 18px">' +
-          '<li style="margin-bottom:4px">KPI and metric definitions</li>' +
-          '<li style="margin-bottom:4px">A customizable analytics dashboard</li>' +
-          '<li style="margin-bottom:4px">Pre-built insight dashboards</li>' +
-          '<li style="margin-bottom:4px">Sales and conversion tracking</li>' +
-          '<li>Trend analysis and data exploration</li>' +
-        '</ol>' +
+      '<p><strong>Our proposal was simple: the platform should guide vendors through what a product needs to be created and approved, or even better, let AI do it for them.</strong> That should increase the product creation and approval rates, as well as reduce the work for our product approval team.</p>' +
+      '<p>That idea became what we call the Smart Product Setup (not a "wizard": that word died for our stakeholders after a failed experiment some years ago).</p>' +
+      '<ul style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Two ways in:</strong> AI drafts the product from a sales page URL, a file or a typed description, or vendors go through four manual guided steps: product type, basic information, price and delivery.</li>' +
+      '<li style="margin-bottom:4px"><strong>Clearer product types:</strong> the 13 types new vendors see, reordered by what they actually create, with plain names. For example, "Remote service provided electronically" became "Online service".</li>' +
+      '<li style="margin-bottom:4px"><strong>An AI compliance pre-check:</strong> before vendors submit, AI checks the product against the approval rules for its type. Issues show up as cards with a suggested fix, split into warnings and hard blocks, so problems get fixed before a reviewer ever sees them.</li>' +
+      '<li style="margin-bottom:4px"><strong>Ready to sell:</strong> at the end of the flow, vendors are guided through other tasks that need attention, so they can start selling as soon as their product is approved.</li>' +
+      '<li><strong>An escape hatch (for now):</strong> experienced vendors can switch to the legacy flow at any time.</li>' +
+      '</ul>' +
+      '<p style="margin:0">The AI is framed as guided help, not magic. It drafts the product and checks it against the rules, but the vendor reviews and decides on every field.</p>' +
       '</div>',
 
-      // Slide 4 — Key Steps & Challenges
+      // Slide 4 — Key steps & challenges
       '<h2 class="slide-title">Key steps &amp; challenges</h2>' +
       '<div class="panel-sunken">' +
-        '<ol style="margin:0 0 0 18px">' +
-          '<li style="margin-bottom:4px"><strong>User research first:</strong> Before designing anything, we ran semi-structured interviews with 4 US-based vendors and affiliates, supplemented by past German market research. The key insight: this was not a feature problem, it was a trust and communication problem. Users wanted speed and accuracy, not complexity.</li>' +
-          '<li style="margin-bottom:4px"><strong>Defining the MVP scope:</strong> With a clear research foundation, we made a deliberate decision to prioritize usability over feature depth. Advanced functionality, including exports, additional KPIs and automation, was explicitly deferred to next iterations. Our MVP focuses entirely on making the existing experience feel safe and intuitive.</li>' +
-          '<li style="margin-bottom:4px"><strong>Designing for confidence, not just usability:</strong> Every design decision was filtered through one question: does this make the user feel more in control? This led to key choices like transparent KPI tooltips showing calculation logic, auto-saved customizations so users never fear losing work, and a clear undo mechanism for every dashboard change.</li>' +
-          '<li style="margin-bottom:4px"><strong>Prototype and validate:</strong> A working prototype was built in Lovable and used directly in interviews and in stakeholder alignment. This allowed us to test real interactions, with users and internally, and also to get more buy-in from stakeholders.</li>' +
-          '<li style="margin-bottom:4px"><strong>Balancing vendor and affiliate needs:</strong> Research revealed a meaningful divergence between vendor and affiliate use cases. Affiliates needed campaign-level performance views, vendors needed deeper product and affiliate drill-downs. The MVP addresses shared needs first, with divergent flows flagged for future iterations.</li>' +
-          '<li style="margin-bottom:4px"><strong>Documentation and hand-off:</strong> Due to the size of the project, it was broken down into epics for engineers to implement it progressively. It consists of eight epics, from basic KPIs displays to the MVPs onboarding, with shared components created exclusively for the new analytics platform.</li>' +
-          '<li><strong>Smooth release:</strong> Before the release we ran an extensive QA covering most common scenarios from our different types of users (new vendor, experienced vendor, affiliate, multi-account vendor). As well, to avoid impacting the current user experience negatively, we are doing a progressive gradual rollout with a control group, to be able to discover any issues and react quickly.</li>' +
-        '</ol>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Auditing product types with data.</strong> Using Claude Code, I analyzed our database to rank product types by how many new products vendors created with each one. That allowed me to propose a new order and clearer names.</li>' +
+      '<li style="margin-bottom:4px"><strong>Defining delivery requirements for every product type.</strong> Each of the 13 product types needed different delivery information, and the old rules were inconsistent. I mapped them all in FigJam and connected them to the new product types and the approval rules.</li>' +
+      '<li style="margin-bottom:4px"><strong>Turning approval rules into a flow.</strong> The approval team handed me their rules as a Markdown file. Using Claude, I analyzed it and built the whole flow around it, so each product type asks for exactly what reviewers check. I also used it for the AI compliance pre-check, to increase the product approval rate.</li>' +
+      '<li style="margin-bottom:4px"><strong>Keeping advanced settings within reach.</strong> Experienced vendors still need settings from the legacy flow, like advanced payment plans and order form personalization. I included them last in the draft review, marked as optional, so vendors can apply them without breaking the guided path.</li>' +
+      '<li style="margin-bottom:4px"><strong>Avoiding feature clashes.</strong> Another onboarding experiment that I designed, the Quick Start (which raised first approved products from 6.6% to 8.5%), overlapped with parts of this flow. I aligned and redesigned the integration to remove the overlap.</li>' +
+      '<li style="margin-bottom:4px"><strong>Shipping in versions.</strong> The project was huge, and there was pressure to release quickly, so we split it into versions. That meant realigning specs and features again and again to fit each smaller release.</li>' +
+      '<li><strong>Prototyping in code.</strong> I built the whole flow in Lovable. This allowed quick feedback from stakeholders, and it gave engineers a starting point to migrate into the codebase, which got the feature built much faster than a Figma handoff would have.</li>' +
+      '</ul>' +
       '</div>',
 
-      // Slide 5 — Impact & Learnings
+      // Slide 5 — Impact & learnings
       '<h2 class="slide-title">Impact &amp; learnings</h2>' +
       '<div style="display:flex;flex-direction:column;gap:8px">' +
-        '<div class="panel-sunken">' +
-          '<h3>Impact</h3>' +
-          '<ul style="margin:0 0 0 18px;padding:0">' +
-            '<li style="margin-bottom:4px">Weekly Analytics engagement target: ~30% to 35% of active users.</li>' +
-            '<li style="margin-bottom:4px">Internal support operational burden expected to reduce as users can navigate and customize their dashboards independently.</li>' +
-            '<li>Analytics platform rebuilt around 5 core capabilities, covering 30+ KPIs across revenue, conversion, affiliates, and subscriptions.</li>' +
-          '</ul>' +
-        '</div>' +
-        '<div class="panel-sunken">' +
-          '<h3>What we learned</h3>' +
-          '<ol style="margin:0 0 0 18px;padding:0">' +
-            '<li style="margin-bottom:6px"><strong>Fear is a design problem.</strong> Users weren\'t disengaged because the data wasn\'t useful. They were disengaged because the experience felt risky.</li>' +
-            '<li style="margin-bottom:6px"><strong>Defaults matter more than flexibility.</strong> The most common complaint wasn\'t "I can\'t do what I want." It was "I don\'t know where to start." Intuitive defaults reduce the learning curve more than any new feature could.</li>' +
-            '<li><strong>AI-powered prototyping proved its value.</strong> Using a working Lovable prototype instead of static designs uncovered interaction issues that a Figma prototype wouldn\'t have caught, and built more credibility with stakeholders.</li>' +
-          '</ol>' +
-        '</div>' +
-        '<div class="panel-sunken">' +
-          '<h3>What\'s next</h3>' +
-          '<p style="margin:0">This MVP lays the foundation. Future versions will build on user confidence by adding more KPIs, export capabilities, and AI-led customization and automation.</p>' +
-        '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>Expected impact</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Primary goal:</strong> 10% more vendors get a product approved on their first try within 14 days of starting setup, compared with the legacy flow.</li>' +
+      '<li style="margin-bottom:4px"><strong>Guardrails:</strong> the approval rate stays at or above 44.9%, fewer than 30% of vendors switch back to the legacy flow, and AI drafts fail less than 10% of the time.</li>' +
+      '<li><strong>Also tracking:</strong> how many sign-ups create a product (7.4% today) and how long it takes to reach a first sale (about 8 days today).</li>' +
+      '</ul>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>What we learned</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Data needs context.</strong> Usage numbers set the order for the product types in the flow, but an Account Manager pushed back, arguing that physical products deserved a higher spot. He was right: grouped together, they were about 11% of new products and around a quarter of revenue.</li>' +
+      '<li style="margin-bottom:4px"><strong>Build in public.</strong> The Lovable prototype let internal and external stakeholders test the flow while we were still building the logic behind it, so we could act on feedback early.</li>' +
+      '<li><strong>Ship in slices.</strong> Splitting a big project into versions meant constant realigning, but it will get the feature to vendors much sooner.</li>' +
+      '</ul>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>What\'s next</h3>' +
+      '<p style="margin:0">The A/B test results, then a proper redesign of Expert mode (advanced settings) for experienced vendors.</p>' +
+      '</div>' +
+      '</div>'
+    ];
+
+    var designSystemSlides = [
+      // Slide 1 — Executive summary
+      '<h2 class="slide-title">Executive summary</h2>' +
+      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="panel-sunken">' +
+      '<h3>Overview</h3>' +
+      '<p>PMs and engineers at Digistore24 were already prototyping with AI, and the results came out off-brand: inconsistent components, wrong UX patterns, and screens that were hard to hand over. With the frontend moving to React, we had the perfect moment to fix it: a design system built directly in code that AI could actually read.</p>' +
+      '<p>I co-led the AI-ready design system project, with Storybook as the single source of truth, connected to AI, so prototypes use our real tokens and components. I set a five-milestone plan, pitched it to our CTO, and started documenting components in code.</p>' +
+      '<p style="margin:0"><em>⚠️ Milestone 1 is in progress: the foundation tokens and some of the first components have shipped, and the rest are on their way.</em></p>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>Role, tools &amp; stakeholders</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li><strong>Company:</strong> Digistore24</li>' +
+      '<li><strong>Role:</strong> Senior Product Designer</li>' +
+      '<li><strong>Stakeholders:</strong> Design team, Engineering Manager, CTO</li>' +
+      '<li><strong>Tools:</strong> Claude Code, GitHub, Storybook, Figma</li>' +
+      '</ul>' +
+      '</div>' +
+      '</div>',
+
+      // Slide 2 — Context & problem
+      '<h2 class="slide-title">Context &amp; problem</h2>' +
+      '<div class="panel-sunken">' +
+      '<p><strong>PMs and engineers started prototyping on their own, which was great, until the screens came back.</strong> Wrong colors, made-up components, patterns we\'d never use. The AI had no idea what Digistore24 looked like, and honestly, it had no way to find out.</p>' +
+      '<ul style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>There was nothing for AI to read.</strong> Our design system lived in a half-finished Figma file and outdated Confluence pages. Screenshots were the only way to show AI our system, and that wasn\'t reliable.</li>' +
+      '<li style="margin-bottom:4px"><strong>React gave us the pieces, not the rulebook.</strong> Engineering was rebuilding our "Frankenstein" frontend, a patchwork of versions stitched together over the years, in React. Great building blocks, but no rules for when to use what, so AI filled in the gaps itself.</li>' +
+      '<li><strong>Even our own docs disagreed.</strong> Eight components had no docs page, colors were hardcoded instead of tokens, and foundations differed between Confluence, Figma and code.</li>' +
+      '</ul>' +
+      '<p style="margin:0">On top of that, the design team had just gone from several people to two. We couldn\'t review every screen ourselves, so the system had to do part of the job for us.</p>' +
+      '</div>',
+
+      // Slide 3 — Solution overview
+      '<h2 class="slide-title">Solution overview</h2>' +
+      '<div class="panel-sunken">' +
+      '<p><strong>We proposed making code the source of truth.</strong> Storybook would replace Figma. A design system that lives in code, connected to AI, to guide everyone who builds, from the first prototype to the final pull request.</p>' +
+      '<ul style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Prototype:</strong> AI builds with our real components and tokens.</li>' +
+      '<li style="margin-bottom:4px"><strong>Build:</strong> PMs and engineers ship screens in React that follow the design system.</li>' +
+      '<li><strong>Review:</strong> every pull request gets design feedback from an agent before it merges.</li>' +
+      '</ul>' +
+      '<p>We planned it in five milestones:</p>' +
+      '<ol style="margin:0 0 8px 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Foundations and the most-used components.</strong> Color, typography, spacing, radius, shadows, borders and icons, plus the 15 components used most across our platform.</li>' +
+      '<li style="margin-bottom:4px"><strong>Remaining components and core patterns.</strong> The remaining components, plus core UX patterns like filtering, dialogs, empty states and search.</li>' +
+      '<li style="margin-bottom:4px"><strong>Remaining patterns and UX writing.</strong> The last UX patterns, plus shared UX writing rules, so every new feature speaks in the platform\'s voice and tone.</li>' +
+      '<li style="margin-bottom:4px"><strong>Accessibility and dark theme.</strong> Deliberately later, so a team of two could ship the foundations first. The goal: WCAG AA in both light and dark themes.</li>' +
+      '<li><strong>Agentic experience.</strong> Making the platform usable for customers who run Digistore24 through their own AI agents.</li>' +
+      '</ol>' +
+      '<p style="margin:0">After each milestone, AI builds the same two or three test screens, to determine the effectiveness of our documentation.</p>' +
+      '</div>',
+
+      // Slide 4 — Key steps & challenges
+      '<h2 class="slide-title">Key steps &amp; challenges</h2>' +
+      '<div class="panel-sunken">' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Reviewing the migration without blocking it:</strong> the React migration started before we documented the design system (something I didn\'t fully agree with), so I reviewed each migrated page as developers finished it and turned issues into fix tickets. Reviews stayed light on purpose, so design wasn\'t the reason the migration was delayed.</li>' +
+      '<li style="margin-bottom:4px"><strong>Untangling roles without formal authority:</strong> the other designer got two different answers about which came first, the migration or the design system. As the more senior designer, but not his manager, I proposed a clear split: I reviewed the migration, he led the Storybook documentation and I supported him. I also pushed to start instead of planning everything upfront, so we could hit the project\'s ETA.</li>' +
+      '<li style="margin-bottom:4px"><strong>Scoping hard for a team of two:</strong> I moved accessibility to milestone 4, kept light theme only for now and split mobile layouts into a separate project. I also corrected our component estimate from "roughly 100" to 35–50, which made the first two milestones (the most important ones) realistic.</li>' +
+      '<li style="margin-bottom:4px"><strong>Picking the first components with data:</strong> using Claude Code, I counted how often each component was used across our platform. I proposed the most-used ones, which became the 15 components of the first milestone.</li>' +
+      '<li><strong>Shipping code as a designer:</strong> this is the designer\'s new normal. My fellow designer and I had to adapt and learn quickly through Q3 and Q4 to make the Terminal and GitHub familiar tools in our process. Thanks to a great onboarding from our Engineering Manager, we now open pull requests and request reviews every day.</li>' +
+      '</ul>' +
+      '</div>',
+
+      // Slide 5 — Impact & learnings
+      '<h2 class="slide-title">Impact &amp; learnings</h2>' +
+      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<div class="panel-sunken">' +
+      '<h3>Impact so far</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Foundation tokens and first components shipped:</strong> the foundation tokens went live with documentation on how to use them, along with some of the first components, like buttons, snackbars, inline messages and cards. The rest are in progress.</li>' +
+      '<li style="margin-bottom:4px"><strong>React migration completed:</strong> the most-visited pages were reviewed by design along the way, without blocking engineering.</li>' +
+      '<li><strong>Clear direction regarding design:</strong> after a year of restructuring the team and its goals, the CTO set the course: a design system and an automated design review agent to empower building with AI.</li>' +
+      '</ul>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>What we learned</h3>' +
+      '<ul style="margin:0 0 0 18px;padding:0">' +
+      '<li style="margin-bottom:4px"><strong>Code is the new source of truth.</strong> This is a harsh truth for designers, but an exciting one as well. We decided to adapt and learn, and now we are much more influential in how and what gets built in the platform.</li>' +
+      '<li><strong>Scope to your team size.</strong> With two designers, saying no to some nice-to-haves in the project was what made the first two milestones possible.</li>' +
+      '</ul>' +
+      '</div>' +
+      '<div class="panel-sunken">' +
+      '<h3>What\'s next</h3>' +
+      '<p style="margin:0">A "friendly" design reviewer agent: a second pair of eyes on every pull request. It suggests one or two fixes at most, can admit "we might be wrong", and never blocks a merge. Today most pull requests get no design feedback at all. The goal is to make it normal.</p>' +
+      '</div>' +
       '</div>'
     ];
 

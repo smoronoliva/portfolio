@@ -19,6 +19,7 @@ This is a single-page application (SPA) simulating a desktop OS. There is only o
 - `css/win95.css` — all styles. Single stylesheet.
 - `js/win95.js` — single IIFE, all logic inside `DOMContentLoaded`.
 - `references/` — local image assets (wallpaper, reference photos).
+- `archive/` — retired content kept for later, not loaded by the page (e.g. `analytics-case-study.js`, with restore steps at the top).
 
 ### Window content
 Each section's content lives in a `<template>` tag in `index.html`:
