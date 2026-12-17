@@ -139,6 +139,7 @@
       <tbody>
         <tr><td><code>--lh-body</code></td><td class="sg-mono" data-var="--lh-body"></td><td>All multi-line reading text: paragraphs, lists, dialogs, captions, Notepad, metric labels</td><td class="sg-example"><p style="margin:0">Paragraphs and list items share one rhythm, so text and bullets in the same panel line up.</p></td></tr>
         <tr><td><code>--lh-tight</code></td><td class="sg-mono" data-var="--lh-tight"></td><td>Headings, desktop icon labels, and the page default for one-line chrome (title bars, menus, taskbar, buttons)</td><td class="sg-example"><h3 style="margin:0">A heading that wraps onto a second line stays compact</h3></td></tr>
+        <tr><td><code>--lh-heading</code></td><td class="sg-mono" data-var="--lh-heading"></td><td>Headings that often wrap to two lines: project card titles</td><td class="sg-example"><h3 style="margin:0;line-height:var(--lh-heading)">A project title that wraps onto a second line breathes a bit more</h3></td></tr>
         <tr><td><code>--lh-none</code></td><td class="sg-mono" data-var="--lh-none"></td><td>Single-line controls and the big display numbers</td><td class="sg-example"><span class="metric-value">31</span></td></tr>
       </tbody>
     </table>
@@ -216,16 +217,16 @@
     </div>
 
     <div class="sg-subsection-title">Project card</div>
-    <p class="sg-note"><code>.panel-sunken.project-card</code> in a two-column <code>.project-grid</code>. The button row (<code>.project-actions</code>) is pushed to the bottom so buttons line up across a row.</p>
+    <p class="sg-note"><code>.panel-sunken.project-card</code> in a two-column <code>.project-grid</code>. The button row (<code>.project-actions</code>) is pushed to the bottom so buttons line up across a row, and the project's date chip (<code>.project-date</code>: a year, or "Ongoing") sits at the top right, next to the title (<code>.project-head</code>).</p>
     <div class="sg-stage">
       <div class="project-grid" style="max-width:640px">
         <div class="panel-sunken project-card">
-          <h3>🚀 New onboarding to increase retention</h3>
+          <div class="project-head"><h3>🚀 New onboarding to increase retention</h3><span class="project-date">2026</span></div>
           <p>Led the design and implementation of a new onboarding that increased user retention by 7%.</p>
           <div class="project-actions"><a href="#" class="btn">View Project</a></div>
         </div>
         <div class="panel-sunken project-card">
-          <h3>🔍 Building the foundation to understand Torre's users</h3>
+          <div class="project-head"><h3>🔍 Building the foundation to understand Torre's users</h3><span class="project-date">2026</span></div>
           <p>Interviewed Torre's users to understand the company's perceived value.</p>
           <div class="project-actions"><a href="#" class="btn">View Project</a></div>
         </div>

@@ -91,6 +91,7 @@ Type scale — every text size must come from this list (no literal px font size
 Line heights — every line-height must come from this list (no literal values, including inline styles in `js/win95.js`):
 - `--lh-body` 1.5 — all multi-line reading text: paragraphs, list items (`li`), dialog text, photo captions, Notepad, metric labels
 - `--lh-tight` 1.25 — headings (h1/h2/h3, slide titles), desktop icon labels, and the page default on `body` for one-line chrome (title bars, menus, taskbar, status bars)
+- `--lh-heading` 1.35 — headings that often wrap to two lines: the project card titles (14px text at 1.25 sat tighter than the 12px body text below)
 - `--lh-none` 1 — single-line controls (case-study nav buttons, Media Player buttons, Start menu emoji) and the big `--fs-display` numbers
 - Form controls (`button`, `input`, `select`, `textarea`) don't inherit line-height in browsers, so the reset sets them to `--lh-tight` explicitly.
 - Only exception: `.icon-glyph` uses `line-height: 36px` to match the 36px image icons (an icon size, not type).

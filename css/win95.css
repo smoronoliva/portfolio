@@ -8,9 +8,9 @@
 
   /* Whites: every light colour on the site comes from this list */
   --xp-paper:        #f6f5f0;                /* flat light surfaces: panels, Start menu, Notepad, Calculator display, cards */
-  --xp-window-bg:    #ece9d8;                /* XP cream: window interiors, tool tags */
+  --xp-window-bg:    #ece9d8;                /* XP cream: window interiors, status bar fields */
   --xp-white:        #ffffff;                /* only for text on blue and 3D highlight lines, never backgrounds */
-  --xp-tint:         #dce8fb;                /* light blue hover on white-ish surfaces (Start menu, Contact links). On cream/grey and the wallpaper use --xp-highlight */
+  --xp-tint:         #dce8fb;                /* light blue hover on white-ish surfaces (Start menu, Contact links), project date chips. On cream/grey and the wallpaper use --xp-highlight */
   --xp-bevel-light:  #f0ede4;                /* light top of raised controls' gradients */
   --xp-white-subtle: rgba(255,255,255,0.25); /* faint lines/shine over blue: separators, tray, title-bar buttons */
   --xp-white-strong: rgba(255,255,255,0.8);  /* strong shine: button highlight, icon focus outline */
@@ -26,6 +26,7 @@
   /* Line heights: every line-height on the site comes from this list. */
   --lh-body:  1.5;  /* multi-line reading text: paragraphs, lists, dialogs, captions, Notepad, metric labels */
   --lh-tight: 1.25; /* headings, desktop icon labels, and the page default for one-line chrome */
+  --lh-heading: 1.35; /* headings that often wrap to two lines: project card titles */
   --lh-none:  1;    /* single-line controls and the big display numbers */
   /* Window sizes: every window uses one of these (Calculator is the only exception, 224px wide) */
   --win-s-w:   480px; /* Small: Contact. Height fits content */
@@ -647,6 +648,27 @@ a { color: var(--xp-highlight); }
 
 .project-card { display: flex; flex-direction: column; gap: 6px; }
 .project-card .project-actions { margin-top: auto; } /* buttons line up at the bottom of each card */
+
+.project-head h3 { line-height: var(--lh-heading); }
+
+/* Title row: title on the left, date chip at the top right, lined up with the title's first line */
+.project-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Date chip: light blue label with navy text */
+.project-date {
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--xp-tint);
+  padding: 1px 7px;
+  font-size: var(--fs-body);
+  color: var(--xp-navy);
+  white-space: nowrap;
+}
 
 .job-entry { margin-bottom: 8px; }
 
@@ -1385,6 +1407,8 @@ video::-webkit-media-controls-fullscreen-button { display: none !important; }
 
   /* Media Player: playlist under the visualiser */
   .wmp-body { flex-direction: column; }
+  /* Song info on top of the visualiser, so it doesn't run into the playlist */
+  .wmp-now-playing { order: -1; border-top: 0; border-bottom: 1px solid #1e1e3a; }
 
   /* Calculator keeps its real size, floating in the middle of the screen */
   .calculator-window {
